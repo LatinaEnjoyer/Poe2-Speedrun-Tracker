@@ -1,0 +1,1606 @@
+{
+  "version": 10,
+  "boundaries": [
+    {
+      "name": "The Riverbank",
+      "trigger": {
+        "type": "zone",
+        "name": "The Riverbank",
+        "areas": [
+          "G1_1"
+        ],
+        "observations": 23
+      }
+    },
+    {
+      "name": "Vastiri Outskirts",
+      "trigger": {
+        "type": "zone",
+        "name": "Vastiri Outskirts",
+        "areas": [
+          "G2_1"
+        ],
+        "observations": 13
+      }
+    },
+    {
+      "name": "Sandswept Marsh",
+      "trigger": {
+        "type": "zone",
+        "name": "Sandswept Marsh",
+        "areas": [
+          "G3_1"
+        ],
+        "observations": 14
+      }
+    },
+    {
+      "name": "Kingsmarch",
+      "trigger": {
+        "type": "zone",
+        "name": "Kingsmarch",
+        "areas": [
+          "G4_town"
+        ],
+        "observations": 121
+      }
+    },
+    {
+      "name": "Oriath Harbour",
+      "trigger": {
+        "type": "zone",
+        "name": "Oriath Harbour",
+        "areas": [
+          "G5_1"
+        ],
+        "observations": 5
+      }
+    },
+    {
+      "name": "All That Remains",
+      "trigger": {
+        "type": "zone",
+        "name": "All That Remains",
+        "areas": [
+          "G6_town"
+        ],
+        "observations": 10
+      }
+    },
+    {
+      "name": "The Ziggurat Refuge",
+      "trigger": {
+        "type": "zone",
+        "name": "The Ziggurat Refuge",
+        "areas": [
+          "G_Endgame_Town"
+        ],
+        "observations": 9
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "act1_bloated_miller_killed",
+      "act": 1,
+      "name": "Bloated Miller killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Mortimer: Well done! Please come inside.",
+        "zone": "The Riverbank",
+        "area": "G1_1",
+        "observations": 19
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_beiras_cold_resistance_gained",
+      "act": 1,
+      "name": "Beira\u2019s cold resistance gained",
+      "kind": "sequential",
+      "trigger": {
+        "type": "reward",
+        "text": "+10% to [Resistances|Cold Resistance].",
+        "zone": "Clearfell",
+        "area": "G1_2",
+        "observations": 5
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_the_grelwood_entered",
+      "act": 1,
+      "name": "The Grelwood entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Grelwood",
+        "areas": [
+          "G1_4"
+        ],
+        "observations": 48
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_the_red_vale_entered",
+      "act": 1,
+      "name": "The Red Vale entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Red Vale",
+        "areas": [
+          "G1_5"
+        ],
+        "observations": 18
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_una_opens_the_grim_tangle_passage",
+      "act": 1,
+      "name": "Una opens the Grim Tangle passage",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Una: The old magicks still thrive! The way is open. Please, hurry.",
+        "zone": "The Grim Tangle",
+        "observations": 14,
+        "area": "G1_6"
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_cemetery_of_the_eternals_entered",
+      "act": 1,
+      "name": "Cemetery of the Eternals entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Cemetery of the Eternals",
+        "areas": [
+          "G1_7"
+        ],
+        "observations": 54
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_lachlann_killed",
+      "act": 1,
+      "name": "Lachlann killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Lachlann of Endless Lament: Together... at last...",
+        "zone": "Cemetery of the Eternals",
+        "area": "G1_7",
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_hunting_grounds_entered",
+      "act": 1,
+      "name": "Hunting Grounds entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Hunting Grounds",
+        "areas": [
+          "G1_11"
+        ],
+        "observations": 28
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_king_in_the_mists_killed",
+      "act": 1,
+      "name": "King in the Mists killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "The King in the Mists: We will meet again...",
+        "zone": "Freythorn",
+        "area": "G1_12",
+        "observations": 11
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_ogham_village_entered",
+      "act": 1,
+      "name": "Ogham Village entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Ogham Village",
+        "areas": [
+          "G1_13_2"
+        ],
+        "observations": 15
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_the_manor_ramparts_entered",
+      "act": 1,
+      "name": "The Manor Ramparts entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Manor Ramparts",
+        "areas": [
+          "G1_14"
+        ],
+        "observations": 14
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_ogham_manor_entered",
+      "act": 1,
+      "name": "Ogham Manor entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Ogham Manor",
+        "areas": [
+          "G1_15"
+        ],
+        "observations": 22
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_count_geonor_killed",
+      "act": 1,
+      "name": "Count Geonor killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "The Hooded One: Allow me to clear your mind, if only for a moment.",
+        "zone": "Ogham Manor",
+        "area": "G1_15",
+        "observations": 12
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act1_vastiri_outskirts_entered",
+      "act": 1,
+      "name": "Vastiri Outskirts entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "Vastiri Outskirts",
+        "areas": [
+          "G2_1"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_ardura_caravan_entered",
+      "act": 2,
+      "name": "Ardura Caravan entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Ardura Caravan",
+        "areas": [
+          "G2_town"
+        ],
+        "observations": 147
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_mawdun_quarry_entered",
+      "act": 2,
+      "name": "Mawdun Quarry entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Mawdun Quarry",
+        "areas": [
+          "G2_10_1"
+        ],
+        "observations": 11
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_rudja_killed",
+      "act": 2,
+      "name": "Rudja killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Risu, Faridun Defector: Quickly, break the lock!",
+        "zone": "Mawdun Mine",
+        "area": "G2_10_2",
+        "observations": 12,
+        "aliases": [
+          "Risu, Faridun Defector: Winds praise you!"
+        ]
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_traitors_passage_entered",
+      "act": 2,
+      "name": "Traitor's Passage entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Traitor's Passage",
+        "areas": [
+          "G2_2"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_balbala_killed",
+      "act": 2,
+      "name": "Balbala killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Balbala, the Traitor: You... are a worthy adversary...",
+        "zone": "Traitor's Passage",
+        "area": "G2_2",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_jamanra_the_risen_king_defeated",
+      "act": 2,
+      "name": "Jamanra, the Risen King defeated",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Jamanra, the Risen King: We will finish this, but not today.",
+        "zone": "The Halani Gates",
+        "area": "G2_3",
+        "observations": 11
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_first_ascendancy_claimed_in_sekhemas",
+      "act": 2,
+      "name": "First Ascendancy claimed in Sekhemas",
+      "kind": "sequential",
+      "trigger": {
+        "type": "manual"
+      },
+      "manualFallback": true,
+      "group": "sekhemas"
+    },
+    {
+      "id": "act2_deshar_entered",
+      "act": 2,
+      "name": "Deshar entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Deshar",
+        "areas": [
+          "G2_8"
+        ],
+        "observations": 16
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_path_of_mourning_entered",
+      "act": 2,
+      "name": "Path of Mourning entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Path of Mourning",
+        "areas": [
+          "G2_9_1"
+        ],
+        "observations": 10
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_spires_of_deshar_entered",
+      "act": 2,
+      "name": "Spires of Deshar entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Spires of Deshar",
+        "areas": [
+          "G2_9_2"
+        ],
+        "observations": 12
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_sisters_of_garukhan_activated",
+      "act": 2,
+      "name": "Sisters of Garukhan activated",
+      "kind": "sequential",
+      "trigger": {
+        "type": "reward",
+        "text": "+10% to [Resistances|Lightning Resistance].",
+        "zone": "The Spires of Deshar",
+        "area": "G2_9_2",
+        "observations": 4
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_dreadnought_entered",
+      "act": 2,
+      "name": "Dreadnought entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Dreadnought",
+        "areas": [
+          "G2_12"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_jamanra_the_abomination_killed",
+      "act": 2,
+      "name": "Jamanra, the Abomination killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Jamanra, the Abomination: You have accomplished... nothing. Oriana will prevail... and the Faridun will rule the Vastiri.",
+        "zone": "Dreadnought",
+        "area": "G2_12",
+        "observations": 8
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act2_sandswept_marsh_entered",
+      "act": 2,
+      "name": "Sandswept Marsh entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "Sandswept Marsh",
+        "areas": [
+          "G3_1"
+        ],
+        "observations": 14
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_ziggurat_encampment_entered",
+      "act": 3,
+      "name": "Ziggurat Encampment entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Ziggurat Encampment",
+        "areas": [
+          "G3_town"
+        ],
+        "observations": 108
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_jungle_ruins_entered",
+      "act": 3,
+      "name": "Jungle Ruins entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Jungle Ruins",
+        "areas": [
+          "G3_3"
+        ],
+        "observations": 27
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_silverfists_skill_point_reward_used",
+      "act": 3,
+      "name": "Silverfist\u2019s skill-point reward used",
+      "kind": "sequential",
+      "trigger": {
+        "type": "local_reward",
+        "text": ": You have received 2 Weapon Set Passive Skill Points.",
+        "zone": "Jungle Ruins",
+        "area": "G3_3",
+        "observations": 7
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_infested_barrens_entered",
+      "act": 3,
+      "name": "Infested Barrens entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Infested Barrens",
+        "areas": [
+          "G3_2_1"
+        ],
+        "observations": 15
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_chimeral_wetlands_entered",
+      "act": 3,
+      "name": "Chimeral Wetlands entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Chimeral Wetlands",
+        "areas": [
+          "G3_5"
+        ],
+        "observations": 21
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_jiquanis_machinarium_entered",
+      "act": 3,
+      "name": "Jiquani's Machinarium entered",
+      "kind": "flexible",
+      "trigger": {
+        "type": "zone",
+        "name": "Jiquani's Machinarium",
+        "areas": [
+          "G3_6_1"
+        ],
+        "observations": 11
+      },
+      "manualFallback": true,
+      "group": "chimeral_objectives"
+    },
+    {
+      "id": "act3_temple_of_chaos_entered",
+      "act": 3,
+      "name": "Temple of Chaos entered",
+      "kind": "flexible",
+      "trigger": {
+        "type": "zone",
+        "name": "The Temple of Chaos",
+        "areas": [
+          "G3_10_Airlock"
+        ],
+        "observations": 20
+      },
+      "manualFallback": true,
+      "group": "chimeral_objectives"
+    },
+    {
+      "id": "act3_flame_core_used",
+      "act": 3,
+      "name": "Flame Core used",
+      "kind": "sequential",
+      "trigger": {
+        "type": "reward",
+        "text": "+10% to [Resistances|Fire Resistance].",
+        "zone": "Jiquani's Machinarium",
+        "area": "G3_6_1",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_jiquanis_sanctum_entered",
+      "act": 3,
+      "name": "Jiquani's Sanctum entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Jiquani's Sanctum",
+        "areas": [
+          "G3_6_2"
+        ],
+        "observations": 15
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_matlan_waterways_entered",
+      "act": 3,
+      "name": "Matlan Waterways entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Matlan Waterways",
+        "areas": [
+          "G3_2_2"
+        ],
+        "observations": 19
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_azak_bog_entered",
+      "act": 3,
+      "name": "Azak Bog entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Azak Bog",
+        "areas": [
+          "G3_7"
+        ],
+        "observations": 12
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_ignagduks_spirit_reward_used",
+      "act": 3,
+      "name": "Ignagduk\u2019s Spirit reward used",
+      "kind": "sequential",
+      "trigger": {
+        "type": "reward",
+        "text": "+30 to [Spirit|Spirit].",
+        "zone": "The Azak Bog",
+        "area": "G3_7",
+        "observations": 2
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_drowned_city_entered",
+      "act": 3,
+      "name": "Drowned City entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Drowned City",
+        "areas": [
+          "G3_8"
+        ],
+        "observations": 15
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_apex_of_filth_entered",
+      "act": 3,
+      "name": "Apex of Filth entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Apex of Filth",
+        "areas": [
+          "G3_11"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_temple_of_kopec_entered",
+      "act": 3,
+      "name": "Temple of Kopec entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Temple of Kopec",
+        "areas": [
+          "G3_12"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_alva_examines_the_mechanism",
+      "act": 3,
+      "name": "Alva examines the mechanism",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Alva: Vaal ingenuity never ceases to amaze me...",
+        "zone": "Temple of Kopec",
+        "area": "G3_12",
+        "observations": 8
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_utzaal_entered",
+      "act": 3,
+      "name": "Utzaal entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Utzaal",
+        "areas": [
+          "G3_14"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_aggorat_entered",
+      "act": 3,
+      "name": "Aggorat entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Aggorat",
+        "areas": [
+          "G3_16"
+        ],
+        "observations": 16
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_sacrificial_heart_points_gained",
+      "act": 3,
+      "name": "Sacrificial Heart points gained",
+      "kind": "sequential",
+      "trigger": {
+        "type": "local_reward",
+        "text": ": You have received 2 Weapon Set Passive Skill Points.",
+        "zone": "Aggorat",
+        "area": "G3_16",
+        "observations": 8
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_black_chambers_entered",
+      "act": 3,
+      "name": "Black Chambers entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Black Chambers",
+        "areas": [
+          "G3_17"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_doryani_defeated",
+      "act": 3,
+      "name": "Doryani defeated",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Doryani, Royal Thaumaturge: Ugh... how could this happen...? All I have done. All that I sacrificed...",
+        "zone": "The Black Chambers",
+        "observations": 8,
+        "aliases": [
+          "Doryani: Ugh... how could this happen...? All I have done. All that I sacrificed..."
+        ],
+        "area": "G3_17"
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act3_kingsmarch_entered",
+      "act": 3,
+      "name": "Kingsmarch entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "Kingsmarch",
+        "areas": [
+          "G4_town"
+        ],
+        "observations": 121
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_arastas_entered",
+      "act": 4,
+      "name": "Arastas entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Arastas",
+        "areas": [
+          "G4_8b"
+        ],
+        "observations": 10
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_torvian_killed",
+      "act": 4,
+      "name": "Torvian killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Cnaeus, of the Order: The Saviour...",
+        "zone": "Arastas",
+        "area": "G4_8b",
+        "observations": 4
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_excavation_entered",
+      "act": 4,
+      "name": "Excavation entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Excavation",
+        "areas": [
+          "G4_10"
+        ],
+        "observations": 18
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_benedictus_killed",
+      "act": 4,
+      "name": "Benedictus killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "The Hooded One: You've done well.",
+        "zone": "The Excavation",
+        "area": "G4_10",
+        "observations": 6
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_tavakai_takes_the_weapon",
+      "act": 4,
+      "name": "Tavakai takes the Weapon",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Tavakai: Taking what is rightfully ours. The Karui will now be stronger than ever before!",
+        "zone": "The Excavation",
+        "area": "G4_10",
+        "observations": 6
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_ngakanu_entered",
+      "act": 4,
+      "name": "Ngakanu entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Ngakanu",
+        "areas": [
+          "G4_11_1b"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_heart_of_the_tribe_entered",
+      "act": 4,
+      "name": "Heart of the Tribe entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Heart of the Tribe",
+        "areas": [
+          "G4_11_2"
+        ],
+        "observations": 31
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_tavakai_killed",
+      "act": 4,
+      "name": "Tavakai killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "The Hooded One: It is over, Tavakai.",
+        "zone": "Heart of the Tribe",
+        "area": "G4_11_2",
+        "observations": 5
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act4_oriath_harbour_entered",
+      "act": 4,
+      "name": "Oriath Harbour entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "Oriath Harbour",
+        "areas": [
+          "G5_1"
+        ],
+        "observations": 5
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_odyg_killed",
+      "act": 5,
+      "name": "Odyg killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Cedrus: It could've been different, Odyg... but you made your choice.",
+        "zone": "Oriath Harbour",
+        "area": "G5_1",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_the_hideaway_entered",
+      "act": 5,
+      "name": "The Hideaway entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Hideaway",
+        "areas": [
+          "G5_town"
+        ],
+        "observations": 67
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_slums_of_theopolis_entered",
+      "act": 5,
+      "name": "Slums of Theopolis entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Slums of Theopolis",
+        "areas": [
+          "G5_2"
+        ],
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_the_cisterns_entered",
+      "act": 5,
+      "name": "The Cisterns entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Cisterns",
+        "areas": [
+          "G5_3_1"
+        ],
+        "observations": 10
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_plaza_of_patrons_entered",
+      "act": 5,
+      "name": "Plaza of Patrons entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Plaza of Patrons",
+        "areas": [
+          "G5_5"
+        ],
+        "observations": 6
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_thrax_killed",
+      "act": 5,
+      "name": "Thrax killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Thrax, Cyclops of Trarthus: Ugh... no... Thrax...",
+        "zone": "The Grand Arena",
+        "area": "G5_6",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_the_hallowed_tombs_entered",
+      "act": 5,
+      "name": "The Hallowed Tombs entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Hallowed Tombs",
+        "areas": [
+          "G5_8_1"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_blight_cleared",
+      "act": 5,
+      "name": "Blight cleared",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Elwynian: Nice work!",
+        "zone": "Blighted Crypt",
+        "area": "G5_8_2",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_fallen_estates_entered",
+      "act": 5,
+      "name": "Fallen Estates entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Fallen Estates",
+        "areas": [
+          "G5_10"
+        ],
+        "observations": 10
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_armando_killed",
+      "act": 5,
+      "name": "Armando killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Armando, the Showman: Ughh! I give in... I am yours... Use me...",
+        "zone": "Den of Pleasure",
+        "area": "G5_4",
+        "observations": 3,
+        "aliases": [
+          "Armando, the Showman: Ughh! Remember my smell... my taste... My flesh..."
+        ]
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_the_undercroft_entered",
+      "act": 5,
+      "name": "The Undercroft entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Undercroft",
+        "areas": [
+          "G5_12"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_cradle_of_the_nine_entered",
+      "act": 5,
+      "name": "Cradle of the Nine entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Cradle of the Nine",
+        "areas": [
+          "G5_13"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_paulius_killed",
+      "act": 5,
+      "name": "Paulius killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Essie, the Missing Child: What!? You can't die! You're supposed to protect me! Get up, you damn fool!",
+        "zone": "Cradle of the Nine",
+        "area": "G5_13",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_the_procession_hall_entered",
+      "act": 5,
+      "name": "The Procession Hall entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "The Procession Hall",
+        "areas": [
+          "G5_14"
+        ],
+        "observations": 8
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_nero_killed",
+      "act": 5,
+      "name": "Nero killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Nero, Pontifex of Utopia: Ugh! No! <i>{Noo!} I will not yield!",
+        "zone": "The Procession Hall",
+        "area": "G5_14",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_noble_terraces_entered",
+      "act": 5,
+      "name": "Noble Terraces entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Noble Terraces",
+        "areas": [
+          "G5_15"
+        ],
+        "observations": 5
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_magnus_killed",
+      "act": 5,
+      "name": "Magnus killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Cedrus: We made it. Now... let's drop that bloody thing.",
+        "zone": "Noble Terraces",
+        "area": "G5_15",
+        "observations": 3
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_square_of_the_saviour_entered",
+      "act": 5,
+      "name": "Square of the Saviour entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Square of the Saviour",
+        "areas": [
+          "G5_16"
+        ],
+        "observations": 51
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_lumerius_killed",
+      "act": 5,
+      "name": "Lumerius killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Lumerius, the Saviour: Ugh! I have failed you... mother.",
+        "zone": "Square of the Saviour",
+        "observations": 3,
+        "area": "G5_16"
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act5_all_that_remains_entered",
+      "act": 5,
+      "name": "All That Remains entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "All That Remains",
+        "areas": [
+          "G6_town"
+        ],
+        "observations": 10
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_corrupted_expanse_entered",
+      "act": 6,
+      "name": "Corrupted Expanse entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Corrupted Expanse",
+        "areas": [
+          "G6_1"
+        ],
+        "observations": 13
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_asalas_dream_entered",
+      "act": 6,
+      "name": "Asala's Dream entered",
+      "kind": "flexible",
+      "trigger": {
+        "type": "zone",
+        "name": "Asala's Dream",
+        "areas": [
+          "G6_2"
+        ],
+        "observations": 3
+      },
+      "manualFallback": true,
+      "group": "asalas_dream"
+    },
+    {
+      "id": "act6_asala_defeated",
+      "act": 6,
+      "name": "Asala defeated",
+      "kind": "flexible",
+      "trigger": {
+        "type": "dialogue",
+        "text": "The Hooded One: I shall free her. Stand back.",
+        "zone": "Asala's Dream",
+        "area": "G6_2",
+        "observations": 2
+      },
+      "manualFallback": true,
+      "group": "asalas_dream"
+    },
+    {
+      "id": "act6_doryanis_dream_entered",
+      "act": 6,
+      "name": "Doryani's Dream entered",
+      "kind": "flexible",
+      "trigger": {
+        "type": "zone",
+        "name": "Doryani's Dream",
+        "areas": [
+          "G6_3"
+        ],
+        "observations": 3
+      },
+      "manualFallback": true,
+      "group": "doryanis_dream"
+    },
+    {
+      "id": "act6_doryani_defeated",
+      "act": 6,
+      "name": "Doryani defeated",
+      "kind": "flexible",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Doryani, the Prodigium: Time... is fleeting... a slow decay of the flesh... and mind... but now... we are free!",
+        "zone": "Doryani's Dream",
+        "observations": 3,
+        "area": "G6_3"
+      },
+      "manualFallback": true,
+      "group": "doryanis_dream"
+    },
+    {
+      "id": "act6_tavakais_dream_entered",
+      "act": 6,
+      "name": "Tavakai's Dream entered",
+      "kind": "flexible",
+      "trigger": {
+        "type": "zone",
+        "name": "Tavakai's Dream",
+        "areas": [
+          "G6_4"
+        ],
+        "observations": 3
+      },
+      "manualFallback": true,
+      "group": "tavakais_dream"
+    },
+    {
+      "id": "act6_tavakai_defeated",
+      "act": 6,
+      "name": "Tavakai defeated",
+      "kind": "flexible",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Tavakai, The Ngakuramakoi: This... this cannot be! NOOOOO!",
+        "zone": "Tavakai's Dream",
+        "observations": 2,
+        "area": "G6_4"
+      },
+      "manualFallback": true,
+      "group": "tavakais_dream"
+    },
+    {
+      "id": "act6_orianas_dream_entered",
+      "act": 6,
+      "name": "Oriana's Dream entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Oriana's Dream",
+        "areas": [
+          "G6_5"
+        ],
+        "observations": 5
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_oriana_killed",
+      "act": 6,
+      "name": "Oriana killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Oriana, the Fractured: You... vile monster... I could have saved him...",
+        "zone": "Oriana's Dream",
+        "area": "G6_5",
+        "observations": 1
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_domain_of_the_beast_entered",
+      "act": 6,
+      "name": "Domain of the Beast entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Domain of the Beast",
+        "areas": [
+          "G6_6_1"
+        ],
+        "observations": 1
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_nexus_of_nightmare_entered",
+      "act": 6,
+      "name": "Nexus of Nightmare entered",
+      "kind": "sequential",
+      "trigger": {
+        "type": "zone",
+        "name": "Nexus of Nightmare",
+        "areas": [
+          "G6_6_2"
+        ],
+        "observations": 11
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_the_beast_killed",
+      "act": 6,
+      "name": "The Beast killed",
+      "kind": "sequential",
+      "trigger": {
+        "type": "dialogue",
+        "text": "Doryani: He... is gone. But through his sacrifice, we have a chance.",
+        "zone": "Nexus of Nightmare",
+        "area": "G6_6_2",
+        "observations": 1
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "act6_the_ziggurat_refuge_entered",
+      "act": 6,
+      "name": "The Ziggurat Refuge entered",
+      "kind": "boundary",
+      "trigger": {
+        "type": "zone",
+        "name": "The Ziggurat Refuge",
+        "areas": [
+          "G_Endgame_Town"
+        ],
+        "observations": 9
+      },
+      "manualFallback": true
+    }
+  ],
+  "segments": [
+    {
+      "id": "act2_relic_route",
+      "act": 2,
+      "name": "Relic route to Deshar",
+      "start": {
+        "type": "any",
+        "options": [
+          {
+            "type": "zone",
+            "name": "Mastodon Badlands",
+            "areas": [
+              "G2_5_1"
+            ],
+            "observations": 20
+          },
+          {
+            "type": "zone",
+            "name": "Keth",
+            "areas": [
+              "G2_4_1"
+            ],
+            "observations": 13
+          },
+          {
+            "type": "zone",
+            "name": "Valley of the Titans",
+            "areas": [
+              "G2_6"
+            ],
+            "observations": 10
+          }
+        ]
+      },
+      "members": [],
+      "requires": [
+        "act2_deshar_entered"
+      ],
+      "manualFallback": true
+    },
+    {
+      "id": "asalas_dream",
+      "act": 6,
+      "name": "Asala's Dream",
+      "start": {
+        "type": "zone",
+        "name": "Asala's Dream",
+        "areas": [
+          "G6_2"
+        ],
+        "observations": 3
+      },
+      "members": [
+        "act6_asalas_dream_entered",
+        "act6_asala_defeated"
+      ],
+      "requires": [
+        "act6_asala_defeated"
+      ],
+      "manualFallback": true
+    },
+    {
+      "id": "doryanis_dream",
+      "act": 6,
+      "name": "Doryani's Dream",
+      "start": {
+        "type": "zone",
+        "name": "Doryani's Dream",
+        "areas": [
+          "G6_3"
+        ],
+        "observations": 3
+      },
+      "members": [
+        "act6_doryanis_dream_entered",
+        "act6_doryani_defeated"
+      ],
+      "requires": [
+        "act6_doryani_defeated"
+      ],
+      "manualFallback": true
+    },
+    {
+      "id": "tavakais_dream",
+      "act": 6,
+      "name": "Tavakai's Dream",
+      "start": {
+        "type": "zone",
+        "name": "Tavakai's Dream",
+        "areas": [
+          "G6_4"
+        ],
+        "observations": 3
+      },
+      "members": [
+        "act6_tavakais_dream_entered",
+        "act6_tavakai_defeated"
+      ],
+      "requires": [
+        "act6_tavakai_defeated"
+      ],
+      "manualFallback": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "chimeral_objectives",
+      "act": 3,
+      "name": "Chimeral objectives",
+      "members": [
+        "act3_jiquanis_machinarium_entered",
+        "act3_temple_of_chaos_entered"
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "id": "sekhemas",
+      "act": 2,
+      "name": "Trial of the Sekhemas",
+      "milestone": "act2_first_ascendancy_claimed_in_sekhemas",
+      "triggers": {
+        "ACTIVE": {
+          "type": "trial_instance",
+          "name": "Trial of the Sekhemas",
+          "areas": [
+            "Sanctum_1_Foyer_1"
+          ],
+          "observations": 14
+        },
+        "SUCCESS": {
+          "type": "dialogue",
+          "text": "Achivement stored: FRAscend1",
+          "zone": "Trial of the Sekhemas",
+          "area": "Sanctum_1_Foyer_1",
+          "observations": 1
+        }
+      },
+      "manualFallback": true
+    },
+    {
+      "id": "chaos",
+      "act": 3,
+      "name": "Trial of Chaos",
+      "triggers": {
+        "ACTIVE": {
+          "type": "dialogue",
+          "text": "The Trialmaster: Challenger... Prove yourself worthy of Chaos.",
+          "zone": "The Trial of Chaos",
+          "area": "G3_10",
+          "observations": 4
+        },
+        "SUCCESS": {
+          "type": "dialogue",
+          "text": "The Trialmaster: A trial well completed; approach the altar and claim your reward.",
+          "zone": "The Trial of Chaos",
+          "observations": 3,
+          "area": "G3_10"
+        }
+      },
+      "manualFallback": true
+    }
+  ]
+}

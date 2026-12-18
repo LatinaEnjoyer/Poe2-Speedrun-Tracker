@@ -1,0 +1,27 @@
+# Private game logs
+Client.txt
+Client.txt.*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+/PoE2CampaignTracker.exe
+
+# Local application data
+settings.json
+active_run.json
+runs.json
+
+# IDE
+.idea/
+.vscode/
+# Additional logs and temporary packaging files
+*.log
+*.spec

@@ -4,7 +4,7 @@ A Windows desktop split timer for the six-act Path of Exile 2 campaign. The trac
 
 ## Download for Windows
 
-Download **PoE2CampaignTracker.exe** under **Assets** on the [latest GitHub release](https://github.com/LatinaEnjoyer/poe2-campaign-tracker/releases/latest). Open it on 64-bit Windows. The executable includes Python, Qt, and the campaign configuration.
+Download **PoE2CampaignTracker.exe** under **Assets** on the [latest GitHub release](https://github.com/LatinaEnjoyer/Poe2-Speedrun-Tracker/releases/latest). Open it on 64-bit Windows. The executable includes Python, Qt, and the campaign configuration.
 
 If you built the tracker locally, open `PoE2CampaignTracker.exe` in the project root.
 

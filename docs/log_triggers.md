@@ -1,6 +1,6 @@
 # Client.txt trigger registry
 
-This registry describes campaign definition version 10. Counts refer to lines observed in the supplied English-language log with the indicated context. Dialogue counts omit older entries whose preceding loading context could not be established. The tests use sanitized fixtures.
+This registry describes campaign definition version 12. Counts refer to lines observed in the supplied English-language log with the indicated context. Dialogue counts omit older entries whose preceding loading context could not be established. The tests use sanitized fixtures.
 
 ## Event matching
 
@@ -33,7 +33,7 @@ Every simple milestone has a manual fallback. The combined milestones use manual
 | Milestone | Stable identifier | Trigger |
 |---|---|---|
 | Bloated Miller killed | `act1_bloated_miller_killed` | Verified dialogue · The Riverbank (`G1_1`; 19) · `Mortimer: Well done! Please come inside.` |
-| Beira’s cold resistance gained | `act1_beiras_cold_resistance_gained` | Verified character reward · +10% Cold Resistance in Clearfell (G1_2; 5) |
+| Clearfell entered | `act1_clearfell_entered` | Loading screen · Clearfell (G1_2) |
 | The Grelwood entered | `act1_the_grelwood_entered` | Verified zone · The Grelwood (`G1_4`; 48) |
 | The Red Vale entered | `act1_the_red_vale_entered` | Verified zone · The Red Vale (`G1_5`; 18) |
 | Una opens the Grim Tangle passage | `act1_una_opens_the_grim_tangle_passage` | Verified dialogue · The Grim Tangle (`G1_6`; 14) · `Una: The old magicks still thrive! The way is open. Please, hurry.` |
@@ -61,7 +61,6 @@ Every simple milestone has a manual fallback. The combined milestones use manual
 | Deshar entered | `act2_deshar_entered` | Verified zone · Deshar (`G2_8`; 16) |
 | Path of Mourning entered | `act2_path_of_mourning_entered` | Verified zone · Path of Mourning (`G2_9_1`; 10) |
 | Spires of Deshar entered | `act2_spires_of_deshar_entered` | Verified zone · The Spires of Deshar (`G2_9_2`; 12) |
-| Sisters of Garukhan activated | `act2_sisters_of_garukhan_activated` | Verified character reward · +10% Lightning Resistance in The Spires of Deshar (G2_9_2; 4) |
 | Dreadnought entered | `act2_dreadnought_entered` | Verified zone · Dreadnought (`G2_12`; 13) |
 | Jamanra, the Abomination killed | `act2_jamanra_the_abomination_killed` | Verified dialogue · Dreadnought (`G2_12`; 8) · `Jamanra, the Abomination: You have accomplished... nothing. Oriana will prevail... and the Faridun will rule the Vastiri.` |
 | Sandswept Marsh entered | `act2_sandswept_marsh_entered` | Verified zone · Sandswept Marsh (`G3_1`; 14) |
@@ -77,11 +76,9 @@ Every simple milestone has a manual fallback. The combined milestones use manual
 | Chimeral Wetlands entered | `act3_chimeral_wetlands_entered` | Verified zone · Chimeral Wetlands (`G3_5`; 21) |
 | Jiquani's Machinarium entered | `act3_jiquanis_machinarium_entered` | Verified zone · Jiquani's Machinarium (`G3_6_1`; 11) |
 | Temple of Chaos entered | `act3_temple_of_chaos_entered` | Verified zone · The Temple of Chaos (`G3_10_Airlock`; 20) |
-| Flame Core used | `act3_flame_core_used` | Verified character reward · +10% Fire Resistance in Jiquani’s Machinarium (G3_6_1; 3) |
 | Jiquani's Sanctum entered | `act3_jiquanis_sanctum_entered` | Verified zone · Jiquani's Sanctum (`G3_6_2`; 15) |
 | Matlan Waterways entered | `act3_matlan_waterways_entered` | Verified zone · The Matlan Waterways (`G3_2_2`; 19) |
 | Azak Bog entered | `act3_azak_bog_entered` | Verified zone · The Azak Bog (`G3_7`; 12) |
-| Ignagduk’s Spirit reward used | `act3_ignagduks_spirit_reward_used` | Verified character reward · +30 Spirit in The Azak Bog (G3_7; 2) |
 | Drowned City entered | `act3_drowned_city_entered` | Verified zone · The Drowned City (`G3_8`; 15) |
 | Apex of Filth entered | `act3_apex_of_filth_entered` | Verified zone · Apex of Filth (`G3_11`; 13) |
 | Temple of Kopec entered | `act3_temple_of_kopec_entered` | Verified zone · Temple of Kopec (`G3_12`; 9) |
@@ -197,7 +194,7 @@ Every simple milestone has a manual fallback. The combined milestones use manual
 
 - Either Chimeral objective may happen first. The group completes after both Jiquani’s Machinarium and the Temple of Chaos have been entered. Starting or finishing the Trial of Chaos is a separate event.
 - Zicoatl, the waterways drain, the Queen of Filth and Viper Napuatzi are covered by the existing area entries for Matlan Waterways, the Drowned City, Temple of Kopec and Aggorat, respectively. Corpse-snake Venom and Mektul were removed from the route.
-- Silverfist and Sacrificial Heart use local skill-point messages scoped to their areas. Flame Core and Ignagduk’s Spirit reward use the selected character’s permanent reward message in the relevant area. These splits measure reward use.
+- Silverfist and Sacrificial Heart use local skill-point messages scoped to their areas. These splits measure reward use.
 
 ## Campaign route updates in version 8
 

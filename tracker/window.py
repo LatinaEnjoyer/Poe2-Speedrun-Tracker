@@ -1,17 +1,19 @@
 """Application orchestration and the persistent desktop shell."""
 from copy import deepcopy
+from pathlib import Path
 from threading import Event as StopEvent, Thread
 
 from PySide6.QtCore import QByteArray, QObject, QSignalBlocker, QTimer, Signal
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QFormLayout,
-                               QHBoxLayout, QInputDialog, QLineEdit, QMainWindow, QMessageBox,
+                               QComboBox, QHBoxLayout, QInputDialog, QLineEdit, QMainWindow, QMessageBox,
                                QStackedWidget, QStyle, QVBoxLayout, QWidget)
 
-from .engine import Engine, load_campaign, new_run, upgrade_active_triggers
+from .engine import Engine, can_continue_softcore, load_campaign, new_run, upgrade_active_triggers
 from .hotkeys import Hotkeys
 from .log import LogTail
-from .pages import Bests, COMPARISONS, History, Live, MODES, REFERENCES, Settings
-from .records import Records
+from .pages import Bests, COMPARISONS, History, Live, MILESTONE_TYPES, MODES, REFERENCES, Settings
+from .records import Records, zone_entry_act, zone_entry_time
 from .storage import StorageError
 from .widgets import button, combo, label, line, property_style, tree
 
@@ -21,7 +23,7 @@ CHARACTER_CLASSES = (
 )
 
 DEFAULTS = dict(path='', leagues=[], reference=REFERENCES[0], comparison=COMPARISONS[0], mode=MODES[0],
-                autoscroll=True, remember=True, placement='',
+                milestone_type=MILESTONE_TYPES[0], autoscroll=True, remember=True, placement='',
                 hotkeys={'Start / Pause / Resume': 'F6', 'Manual Split': 'F7',
                          'Undo Last Split': 'F8', 'Reset Run': 'F9'})
 
@@ -30,8 +32,7 @@ class MonitorSignals(QObject):
     sample = Signal(int, list, str)
 
 
-def monitor(path, generation, stop, signals):
-    tail = LogTail(path)
+def monitor(tail, generation, stop, signals):
     last_status = None
     while not stop.is_set():
         try:
@@ -51,6 +52,10 @@ class Window(QMainWindow):
         super().__init__()
         self.repository = repository
         self.setWindowTitle('Path of Exile 2 Campaign Tracker')
+        assets = Path(__file__).resolve().parents[1] / 'assets'
+        self.idle_icon = QIcon(str(assets / 'tracker.ico'))
+        self.running_icon = QIcon(str(assets / 'tracker-running.ico'))
+        self.setWindowIcon(self.idle_icon)
         self.resize(1120, 780)
         self.setMinimumSize(720, 550)
         self.campaign = load_campaign()
@@ -58,6 +63,7 @@ class Window(QMainWindow):
         self.settings = deepcopy(DEFAULTS)
         self.history = []
         self.engine = None
+        self.paused_runs = {}
         self.reference_history = []
         errors = []
         try:
@@ -70,7 +76,10 @@ class Window(QMainWindow):
         try:
             store = self.repository.read('runs', {})
             self.history = store.get('history', [])
+            self.paused_runs = {run['id']: run for run in store.get('paused', [])}
             active = store.get('active')
+            if not active and self.paused_runs:
+                active = self.paused_runs.pop(next(iter(self.paused_runs)))
             if active:
                 upgrade_active_triggers(active, self.campaign)
                 self.engine = Engine(active)
@@ -113,7 +122,20 @@ class Window(QMainWindow):
         self.connection.setMaximumWidth(145)
         rail.addWidget(self.connection)
         shell.addWidget(self.sidebar)
-        shell.addWidget(self.stack, 1)
+        main = QVBoxLayout()
+        self.active_bar = QWidget()
+        active_layout = QHBoxLayout(self.active_bar)
+        active_layout.setContentsMargins(0, 0, 0, 0)
+        active_layout.addWidget(label('Active Runs'))
+        self.active_picker = QComboBox()
+        self.active_picker.setAccessibleName('Active Runs')
+        self.active_picker.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.active_picker.setMinimumContentsLength(28)
+        self.active_picker.currentIndexChanged.connect(self.pick_active_run)
+        active_layout.addWidget(self.active_picker, 1)
+        main.addWidget(self.active_bar)
+        main.addWidget(self.stack, 1)
+        shell.addLayout(main, 1)
         self.hotkeys = Hotkeys(QApplication.instance(), self.hotkey)
         self.hotkey_status()
         self.monitor_signals = MonitorSignals()
@@ -131,6 +153,7 @@ class Window(QMainWindow):
         if self.settings['remember'] and self.settings['placement']:
             self.restoreGeometry(QByteArray.fromBase64(self.settings['placement'].encode('ascii')))
         self.open_active()
+        self.refresh_active_picker()
         if errors:
             QTimer.singleShot(0, lambda: self.notice('\n'.join(errors), 15000))
 
@@ -161,23 +184,31 @@ class Window(QMainWindow):
         self.connection.setText(('●' if status.endswith('connected') else '○') if self.width() < 980 else status)
         self.settings_page.status.setText(status)
 
-    def restart_monitor(self):
+    def restart_monitor(self, *, prime=False):
         self.stop_monitor.set()
         self.generation += 1
         self.stop_monitor = StopEvent()
         path = self.settings['path']
         self.update_connection('Opening Client.txt…' if path else 'No log selected')
         if path:
-            Thread(target=monitor, args=(path, self.generation, self.stop_monitor, self.monitor_signals),
+            tail = LogTail(path)
+            if prime:
+                try:
+                    tail.poll()
+                except OSError:
+                    pass
+            Thread(target=monitor, args=(tail, self.generation, self.stop_monitor, self.monitor_signals),
                    name='ClientLog', daemon=True).start()
 
     def handle_log(self, generation, events, status):
         if generation != self.generation:
             return
         self.update_connection(status)
-        if self.engine and self.engine.active:
+        if self.engine and self.engine.running:
             changed = False
             for event in events:
+                if not self.engine.running:
+                    break
                 if self.engine.event(event):
                     changed = True
             if changed:
@@ -188,7 +219,8 @@ class Window(QMainWindow):
             return False
         active = self.engine.snapshot() if self.engine and self.engine.active else None
         try:
-            self.repository.write('runs', dict(active=active, history=self.history))
+            self.repository.write('runs', dict(active=active, paused=list(self.paused_runs.values()),
+                                               history=self.history))
             self.storage_error = ''
             return True
         except StorageError as error:
@@ -216,22 +248,85 @@ class Window(QMainWindow):
             if not any(r['id'] == snapshot['id'] for r in self.history):
                 self.history.append(snapshot)
         self.save_runs()
+        self.refresh_runs()
+
+    def refresh_runs(self):
+        icon = self.running_icon if self.engine and self.engine.running else self.idle_icon
+        if self.windowIcon().cacheKey() != icon.cacheKey():
+            self.setWindowIcon(icon)
+        self.refresh_active_picker()
         self.live.refresh()
         self.simple_live.refresh()
         current = self.stack.currentWidget()
         if current in (self.history_page, self.bests):
             current.refresh()
 
+    def refresh_active_picker(self):
+        selected = self.engine.run['id'] if self.engine and self.engine.active else None
+        runs = self.active_runs()
+        with QSignalBlocker(self.active_picker):
+            self.active_picker.clear()
+            if selected is None and runs:
+                self.active_picker.addItem('Select an active run…')
+            for run in sorted(runs, key=lambda run: (run['created'], run['id'])):
+                kind = 'Simple' if run.get('simple') else 'Zone based' if 'zone_entries' in run else 'Objectives based'
+                character = run['character'] or 'Unidentified character'
+                identity = f"{character} · {run['character_class']}" if run['character_class'] else character
+                state = 'Running' if run['id'] == selected and self.engine.running else (
+                    'Paused' if run['started'] else 'Ready')
+                self.active_picker.addItem(f"{identity} · {kind} · {state} · {run['id'][:6]}", run['id'])
+            if selected is not None:
+                self.active_picker.setCurrentIndex(self.active_picker.findData(selected))
+        self.active_bar.setVisible(bool(runs))
+
+    def pick_active_run(self, index):
+        if identifier := self.active_picker.itemData(index):
+            self.open_active(identifier)
+
+    def active_runs(self):
+        selected = [self.engine.snapshot()] if self.engine and self.engine.active else []
+        return selected + list(self.paused_runs.values())
+
+    def activate_run(self, run):
+        if not self.writable:
+            return
+        previous_engine = self.engine
+        previous_paused = self.paused_runs
+        previous_history = self.history
+        was_running = bool(previous_engine and previous_engine.running)
+        self.paused_runs = dict(previous_paused)
+        if previous_engine and previous_engine.active:
+            previous_engine.pause()
+            self.paused_runs[previous_engine.run['id']] = previous_engine.snapshot()
+        self.paused_runs.pop(run['id'], None)
+        self.history = [entry for entry in self.history if entry['id'] != run['id']]
+        upgrade_active_triggers(run, self.campaign)
+        self.engine = Engine(run)
+        if not self.save_runs():
+            self.engine = previous_engine
+            self.paused_runs = previous_paused
+            self.history = previous_history
+            if was_running:
+                previous_engine.resume()
+            self.refresh_active_picker()
+            return
+        self.reference_history = list(self.history)
+        page = self.run_page(run)
+        page.inspect = None
+        page.follow = True
+        self.refresh_runs()
+        self.open_active()
+
     def new(self, *, simple=False):
-        if not self.writable or self.engine and self.engine.active:
-            self.notice('The current run must be finished or abandoned first.')
+        if not self.writable:
             return
         dialog = QDialog(self)
         dialog.setWindowTitle('New Simple Run' if simple else 'New Run')
         form = QFormLayout(dialog)
         name = QLineEdit()
+        name.setPlaceholderText('Auto-detect on level-up')
         char_class = combo(CHARACTER_CLASSES)
-        char_class.setPlaceholderText('Select a class')
+        char_class.setPlaceholderText('Auto-detect on level-up')
         char_class.setCurrentIndex(-1)
         league = combo(['No league'])
         league.addItems(self.settings['leagues'])
@@ -240,11 +335,16 @@ class Window(QMainWindow):
         for title, widget in (('Character name', name), ('Character class', char_class),
                               ('League', league), ('Game mode', mode)):
             form.addRow(title, widget)
+        if not simple:
+            milestone_type = combo(MILESTONE_TYPES)
+            milestone_type.setObjectName('milestoneType')
+            milestone_type.setCurrentText(self.settings['milestone_type'])
+            form.addRow('Milestone type', milestone_type)
         controls = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         create = controls.button(QDialogButtonBox.StandardButton.Ok)
 
         def update_create():
-            create.setEnabled(bool(name.text().strip()) and char_class.currentIndex() >= 0)
+            create.setEnabled(bool(name.text().strip()) == (char_class.currentIndex() >= 0))
 
         update_create()
         name.textChanged.connect(update_create)
@@ -255,18 +355,18 @@ class Window(QMainWindow):
         if dialog.exec():
             selected_league = league.currentText() if league.currentIndex() > 0 else ''
             run = new_run(self.campaign, name.text().strip(), char_class.currentText(),
-                          selected_league, mode.currentText().upper(), simple=simple)
-            self.engine = Engine(run)
-            self.reference_history = list(self.history)
-            self.live.inspect = None
-            self.live.follow = True
-            self.change(True)
-            self.open_active()
+                          selected_league, mode.currentText().upper(), simple=simple,
+                          zone_only=not simple and milestone_type.currentIndex() == 1)
+            self.activate_run(run)
 
     def toggle(self):
         if not self.engine or not self.engine.active:
             return
-        self.change(self.engine.pause() if self.engine.running else self.engine.resume())
+        if self.engine.running:
+            self.change(self.engine.pause())
+        else:
+            self.restart_monitor(prime=True)
+            self.change(self.engine.resume())
 
     def manual_item(self, key):
         if self.engine and self.engine.active and self.engine.run['started']:
@@ -286,6 +386,15 @@ class Window(QMainWindow):
     def split(self):
         if not self.engine or not self.engine.active or not self.engine.run['started']:
             return
+        if 'zone_entries' in self.engine.run:
+            zone = self.engine.zone
+            if zone in self.engine.campaign.get('zone_exclusions', ()):
+                self.notice('The current zone has no split.')
+            elif zone and self.engine.record_zone(zone, self.engine.elapsed()):
+                self.change(True)
+            else:
+                self.notice('The current zone has already been recorded.' if zone else 'No zone detected yet.')
+            return
         choices = self.engine.choices()
         if len(choices) > 1:
             key = self.choose('Manual Split', 'Milestone', [(i['name'], i['id']) for i in choices])
@@ -294,13 +403,21 @@ class Window(QMainWindow):
         if key:
             self.manual_item(key)
 
+    def manual_act_split(self):
+        if self.engine and self.engine.active:
+            item = next(item for item in self.engine.items.values()
+                        if item['kind'] == 'boundary' and item['act'] == self.engine.run['act'])
+            self.change(self.engine.split(item['id']))
+
     def undo(self):
         if self.engine and self.engine.run['status'] in ('IN_PROGRESS', 'COMPLETED'):
             if not self.engine.active:
                 if not self.confirm('Undo Campaign Finish', 'Reopen this run in a paused state?'):
                     return
                 self.history = [r for r in self.history if r['id'] != self.engine.run['id']]
-            if self.engine.undo():
+            changed = (self.engine.undo_zone_split() if 'zone_entries' in self.engine.run
+                       else self.engine.undo())
+            if changed:
                 self.change(True)
             else:
                 self.notice('There is no split to undo.')
@@ -320,6 +437,17 @@ class Window(QMainWindow):
             return
         self.change(self.engine.death())
 
+    def can_continue_softcore(self, run):
+        return self.writable and can_continue_softcore(run)
+
+    def continue_softcore(self, identifier=None):
+        run = self.find_run(identifier) if identifier else self.engine.snapshot() if self.engine else None
+        if not self.can_continue_softcore(run):
+            return
+        engine = Engine(deepcopy(run))
+        engine.continue_softcore()
+        self.activate_run(engine.run)
+
     def abandon(self):
         if not self.engine or not self.engine.active:
             return
@@ -329,11 +457,12 @@ class Window(QMainWindow):
     def find_run(self, identifier):
         if self.engine and self.engine.run['id'] == identifier:
             return self.engine.snapshot()
+        if identifier in self.paused_runs:
+            return self.paused_runs[identifier]
         return next((r for r in self.history if r['id'] == identifier), None)
 
     def all_runs(self):
-        active = [self.engine.snapshot()] if self.engine and self.engine.active else []
-        return active + self.history
+        return self.active_runs() + self.history
 
     def live_records(self):
         run = self.engine.run
@@ -341,9 +470,15 @@ class Window(QMainWindow):
         return Records(history, run['mode'], run['id'],
                        self.settings['comparison'] == COMPARISONS[1])
 
-    def open_active(self):
-        simple = self.engine and self.engine.run.get('simple')
-        self.page(self.stack.indexOf(self.simple_live if simple else self.live))
+    def open_active(self, identifier=None):
+        if identifier in self.paused_runs:
+            self.activate_run(deepcopy(self.paused_runs[identifier]))
+            return
+        page = self.run_page(self.engine.run) if self.engine else self.live
+        self.page(self.stack.indexOf(page))
+
+    def run_page(self, run):
+        return self.simple_live if run.get('simple') else self.live
 
     def open_history(self, identifier):
         self.page(self.stack.indexOf(self.history_page))
@@ -355,14 +490,17 @@ class Window(QMainWindow):
                 'Delete Run', f"Permanently delete the run for {run['character']}?"):
             return
         previous = self.history
+        paused = self.paused_runs
         engine = self.engine
         self.history = [r for r in self.history if r['id'] != identifier]
+        self.paused_runs = {key: run for key, run in paused.items() if key != identifier}
         if self.engine and self.engine.run['id'] == identifier:
             self.engine = None
         if not self.save_runs():
             self.history = previous
+            self.paused_runs = paused
             self.engine = engine
-        self.change(True)
+        self.refresh_runs()
 
     def show_comparison(self, first, second):
         dialog = QDialog(self)
@@ -381,7 +519,13 @@ class Window(QMainWindow):
             row = line(table, f'Act {act}', left.act_duration(act), right.act_duration(act))
             if act_only:
                 continue
-            items = left.items | right.items
+            zone_a, zone_b = first.get('zone_entries'), second.get('zone_entries')
+            if zone_a is not None and zone_b is not None:
+                a = {e['name']: zone_entry_time(first, e, reference) for e in zone_a if zone_entry_act(first, e) == act}
+                b = {e['name']: zone_entry_time(second, e, reference) for e in zone_b if zone_entry_act(second, e) == act}
+                for name in a | b:
+                    line(row, f'{name} entered', a.get(name), b.get(name))
+            items = left.items | right.items if zone_a is None and zone_b is None else {}
             for key, item in items.items():
                 if item['act'] == act:
                     line(row, item['name'], first['splits'].get(key, {}).get(reference),
@@ -425,7 +569,7 @@ class Window(QMainWindow):
         self.simple_live.refresh()
 
     def closeEvent(self, event):
-        if self.engine and self.writable and not self.save_runs():
+        if (self.engine or self.paused_runs) and self.writable and not self.save_runs():
             if not self.confirm('Save Failed', f'{self.storage_error}\n\nClose anyway?'):
                 event.ignore()
                 return

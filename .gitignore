@@ -25,3 +25,4 @@ runs.json
 # Additional logs and temporary packaging files
 *.log
 *.spec
+!/PoE2CampaignTracker.spec

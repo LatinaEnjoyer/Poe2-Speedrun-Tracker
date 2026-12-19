@@ -1,5 +1,124 @@
 {
-  "version": 10,
+  "version": 12,
+  "zone_exclusions": [
+    "The Riverbank",
+    "Root Hollow",
+    "The Dreadnought's Wake",
+    "Library of Kamasa",
+    "Isle of Decay",
+    "Brinerot Cove"
+  ],
+  "zone_route": {
+    "1": [
+      "Clearfell Encampment",
+      "Clearfell",
+      "Mud Burrow",
+      "The Grelwood",
+      "The Red Vale",
+      "The Grim Tangle",
+      "Cemetery of the Eternals",
+      "Mausoleum of the Praetor",
+      "Tomb of the Consort",
+      "Hunting Grounds",
+      "Freythorn",
+      "Ogham Farmlands",
+      "Ogham Village",
+      "The Manor Ramparts",
+      "Ogham Manor"
+    ],
+    "2": [
+      "Vastiri Outskirts",
+      "The Ardura Caravan",
+      "Mawdun Quarry",
+      "Mawdun Mine",
+      "Traitor's Passage",
+      "Trial of the Sekhemas",
+      "The Halani Gates",
+      "Keth",
+      "The Lost City",
+      "Buried Shrines",
+      "Mastodon Badlands",
+      "The Bone Pits",
+      "Valley of the Titans",
+      "The Titan Grotto",
+      "Deshar",
+      "Path of Mourning",
+      "The Spires of Deshar",
+      "Dreadnought"
+    ],
+    "3": [
+      "Sandswept Marsh",
+      "Ziggurat Encampment",
+      "Jungle Ruins",
+      "The Venom Crypts",
+      "Infested Barrens",
+      "Chimeral Wetlands",
+      "Jiquani's Machinarium",
+      "Jiquani's Sanctum",
+      "The Temple of Chaos",
+      "The Trial of Chaos",
+      "The Matlan Waterways",
+      "The Azak Bog",
+      "The Drowned City",
+      "The Molten Vault",
+      "Apex of Filth",
+      "Temple of Kopec",
+      "Utzaal",
+      "Aggorat",
+      "The Black Chambers"
+    ],
+    "4": [
+      "Kingsmarch",
+      "Isle of Kin",
+      "Volcanic Warrens",
+      "Kedge Bay",
+      "Journey's End",
+      "Whakapanu Island",
+      "Singing Caverns",
+      "Eye of Hinekora",
+      "Halls of the Dead",
+      "Trial of the Ancestors",
+      "Abandoned Prison",
+      "Solitary Confinement",
+      "Shrike Island",
+      "Plunder's Point",
+      "Arastas",
+      "The Excavation",
+      "Ngakanu",
+      "Heart of the Tribe"
+    ],
+    "5": [
+      "Oriath Harbour",
+      "The Hideaway",
+      "Slums of Theopolis",
+      "The Cisterns",
+      "Plaza of Patrons",
+      "The Grand Arena",
+      "Eternal Pantheon",
+      "The Hallowed Tombs",
+      "Blighted Crypt",
+      "Gardens of Cecilia",
+      "Fallen Estates",
+      "Estate of the High Templar",
+      "The Undercroft",
+      "Den of Pleasure",
+      "Cradle of the Nine",
+      "The Procession Hall",
+      "Noble Terraces",
+      "Square of the Saviour"
+    ],
+    "6": [
+      "All That Remains",
+      "Corrupted Expanse",
+      "Asala's Dream",
+      "Doryani's Dream",
+      "Tavakai's Dream",
+      "Oriana's Dream",
+      "Domain of the Beast",
+      "Nexus of Nightmare",
+      "The Ziggurat Refuge"
+    ]
+  },
   "boundaries": [
     {
       "name": "The Riverbank",
@@ -95,16 +214,16 @@
       "manualFallback": true
     },
     {
-      "id": "act1_beiras_cold_resistance_gained",
+      "id": "act1_clearfell_entered",
       "act": 1,
-      "name": "Beira\u2019s cold resistance gained",
+      "name": "Clearfell entered",
       "kind": "sequential",
       "trigger": {
-        "type": "reward",
-        "text": "+10% to [Resistances|Cold Resistance].",
-        "zone": "Clearfell",
-        "area": "G1_2",
-        "observations": 5
+        "type": "zone",
+        "name": "Clearfell",
+        "areas": [
+          "G1_2"
+        ]
       },
       "manualFallback": true
     },
@@ -431,20 +550,6 @@
       "manualFallback": true
     },
     {
-      "id": "act2_sisters_of_garukhan_activated",
-      "act": 2,
-      "name": "Sisters of Garukhan activated",
-      "kind": "sequential",
-      "trigger": {
-        "type": "reward",
-        "text": "+10% to [Resistances|Lightning Resistance].",
-        "zone": "The Spires of Deshar",
-        "area": "G2_9_2",
-        "observations": 4
-      },
-      "manualFallback": true
-    },
-    {
       "id": "act2_dreadnought_entered",
       "act": 2,
       "name": "Dreadnought entered",
@@ -595,20 +700,6 @@
       "group": "chimeral_objectives"
     },
     {
-      "id": "act3_flame_core_used",
-      "act": 3,
-      "name": "Flame Core used",
-      "kind": "sequential",
-      "trigger": {
-        "type": "reward",
-        "text": "+10% to [Resistances|Fire Resistance].",
-        "zone": "Jiquani's Machinarium",
-        "area": "G3_6_1",
-        "observations": 3
-      },
-      "manualFallback": true
-    },
-    {
       "id": "act3_jiquanis_sanctum_entered",
       "act": 3,
       "name": "Jiquani's Sanctum entered",
@@ -650,20 +741,6 @@
           "G3_7"
         ],
         "observations": 12
-      },
-      "manualFallback": true
-    },
-    {
-      "id": "act3_ignagduks_spirit_reward_used",
-      "act": 3,
-      "name": "Ignagduk\u2019s Spirit reward used",
-      "kind": "sequential",
-      "trigger": {
-        "type": "reward",
-        "text": "+30 to [Spirit|Spirit].",
-        "zone": "The Azak Bog",
-        "area": "G3_7",
-        "observations": 2
       },
       "manualFallback": true
     },

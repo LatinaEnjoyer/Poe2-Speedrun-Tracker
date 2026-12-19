@@ -12,6 +12,11 @@ QFrame#card QLabel, QFrame#sidebar QLabel {{ background: transparent; }}
 QLabel[muted="true"] {{ color: {MUTED}; }}
 QLabel#heading {{ font-size: 24px; font-weight: 650; }}
 QLabel#section {{ font-size: 16px; font-weight: 650; }}
+QFrame#deathBanner {{ background: #332616; border: 1px solid #D6A348; border-radius: 6px; }}
+QFrame#deathBanner[hardcoreDeath="true"] {{ background: #3B1C22; border-color: {RED}; }}
+QFrame#deathBanner QLabel {{ background: transparent; }}
+QLabel#deathTitle {{ color: #F7C56D; font-size: 16px; font-weight: 700; }}
+QLabel#deathTitle[hardcoreDeath="true"] {{ color: {RED}; }}
 QPushButton, QToolButton {{ background: {ELEVATED}; border: 1px solid {BORDER};
     border-radius: 5px; padding: 6px 9px; }}
 QPushButton:hover, QToolButton:hover, QComboBox:hover {{ border-color: {GOLD}; }}

@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHeaderView
                                QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
 from .engine import Engine, NS
-from .records import group_time
+from .records import group_time, zone_entry_act, zone_entry_time
 from .theme import GOLD, GREEN, MUTED, RED, mono
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -93,11 +93,44 @@ def line(parent, title, value=None, reference=None, identifier=None, kind=None):
     return row
 
 
+def add_zone_entries(parent, run, act, records, reference, expected):
+    previous = 0
+    last = None
+    visited = set()
+    for entry in run['zone_entries']:
+        visited.add(entry['name'])
+        at = entry['campaign']
+        if zone_entry_act(run, entry) == act:
+            pb = records.zone(entry['name'], reference)
+            last = line(parent, f"{entry['name']} entered", zone_entry_time(run, entry, reference),
+                        pb.time if pb else None)
+            last.setText(2, time_text(at - previous))
+            last.setForeground(0, QColor(GREEN))
+        previous = at
+    for name in expected:
+        if name not in visited:
+            row = line(parent, f'{name} entered')
+            row.setForeground(0, QColor(MUTED))
+    return last
+
+
+def add_trial_attempts(row, engine, key, comparison=None):
+    attempts = [attempt for attempt in engine.run['attempts'] if attempt['trial'] == key]
+    for index, attempt in enumerate(attempts, 1):
+        duration = attempt.get('end', engine.elapsed()) - attempt['start']
+        line(row, f"Attempt {index}  ·  {attempt['status'].title()}", duration,
+             comparison if attempt['status'] == 'SUCCESS' else None)
+    if attempts:
+        row.setText(1, time_text(attempts[-1].get('end', engine.elapsed()) - attempts[-1]['start']))
+
+
 def add_progress(parent, engine, act, records, reference, history=False, next_key=None):
     run = engine.run
     definitions = engine.campaign
     rows = {}
     groups = {g['id']: ('group', g) for g in definitions['groups'] if g['act'] == act}
+    if 'zone_entries' in run:
+        groups.clear()
     groups.update({s['id']: ('segment', s) for s in definitions['segments'] if s['act'] == act})
     groups.update({t['id']: ('trial', t) for t in definitions['trials'] if t['act'] == act})
 
@@ -131,13 +164,11 @@ def add_progress(parent, engine, act, records, reference, history=False, next_ke
         if done:
             row.setForeground(0, QColor(GREEN))
         if kind == 'trial':
-            for index, attempt in enumerate(attempts, 1):
-                duration = attempt.get('end', engine.elapsed()) - attempt['start']
-                line(row, f"Attempt {index}  ·  {attempt['status'].title()}", duration,
-                     comparison if attempt['status'] == 'SUCCESS' else None)
+            add_trial_attempts(row, engine, key, comparison)
         return row
 
-    for item in engine.items.values():
+    milestones = () if 'zone_entries' in run else engine.items.values()
+    for item in milestones:
         if item['act'] != act:
             continue
         key = item['id']

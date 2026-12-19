@@ -15,17 +15,22 @@ def load_campaign(path=None):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def new_run(campaign, character, character_class, league, mode, *, simple=False):
+def new_run(campaign, character, character_class, league, mode, *, simple=False, zone_only=False):
     definition = deepcopy(campaign)
     if simple:
         definition['milestones'] = [item for item in definition['milestones'] if item['kind'] == 'boundary']
-        for key in ('segments', 'trials', 'groups'):
+        for key in ('segments', 'groups'):
             definition[key] = []
-    return dict(id=uuid4().hex, created=datetime.now().astimezone().isoformat(timespec='seconds'),
+        definition['trials'] = []
+    run = dict(id=uuid4().hex, created=datetime.now().astimezone().isoformat(timespec='seconds'),
                 character=character, character_class=character_class, league=league, mode=mode, simple=simple,
                 definition=definition, status='IN_PROGRESS', elapsed=0, started=False,
                 act=1, acts={'1': {'start': 0}}, splits={}, segments={}, attempts=[], deaths=[],
                 order=[], blocked=[], zone=None)
+    if zone_only:
+        run['zone_entries'] = []
+        run['zone_based'] = True
+    return run
 
 
 def upgrade_active_triggers(run, campaign):
@@ -33,6 +38,18 @@ def upgrade_active_triggers(run, campaign):
     definition = run['definition']
     if run['status'] != 'IN_PROGRESS':
         return
+    if 'zone_entries' in run and not run.get('zone_based'):
+        run['definition'] = definition = deepcopy(campaign)
+        run['zone_based'] = True
+        last_act = run['acts'].get('6', {})
+        if 'end' in last_act:
+            boundary = next(item['id'] for item in definition['milestones']
+                            if item['act'] == 6 and item['kind'] == 'boundary')
+            last_act.pop('end')
+            run['splits'].pop(boundary)
+            run['order'].remove(boundary)
+    if 'zone_entries' in run:
+        definition['zone_exclusions'] = list(campaign.get('zone_exclusions', ()))
     latest_sekhemas = next((t for t in campaign['trials'] if t['id'] == 'sekhemas'), None)
     if latest_sekhemas and (start := latest_sekhemas.get('triggers', {}).get('ACTIVE')):
         for trial in definition['trials']:
@@ -72,6 +89,10 @@ def matches(trigger, event):
                 and (event.text == trigger['text'] or event.text in trigger.get('aliases', ()))
                 and (not event.area or not trigger.get('area') or event.area == trigger['area']))
     return False
+
+
+def can_continue_softcore(run):
+    return bool(run and run['mode'] == 'HARDCORE' and run['status'] == 'DEAD' and run['deaths'])
 
 
 class Engine:
@@ -149,6 +170,12 @@ class Engine:
             self.finish('DEAD', at)
         return True
 
+    def continue_softcore(self):
+        if not can_continue_softcore(self.run):
+            return False
+        self.run.update(mode='SOFTCORE', status='IN_PROGRESS', started=True, started_in_hardcore=True)
+        return True
+
     def state(self, item):
         if item['id'] in self.run['splits']:
             return 'COMPLETED'
@@ -215,10 +242,13 @@ class Engine:
                 self.split(combined['id'], source, at)
         return True
 
-    def undo(self):
-        if self.run['status'] not in ('IN_PROGRESS', 'COMPLETED') or not self.run['order']:
+    def undo(self, key=None):
+        if self.run['status'] not in ('IN_PROGRESS', 'COMPLETED'):
             return False
-        key = self.run['order'][-1]
+        if key is None:
+            if not self.run['order']:
+                return False
+            key = self.run['order'][-1]
         item = self.items[key]
         changed = [key]
         if item['kind'] == 'combined' and len(self.run['order']) >= 2:
@@ -250,6 +280,34 @@ class Engine:
                     else:
                         attempt.pop('end')
                         attempt['status'] = 'ACTIVE'
+        return True
+
+    def undo_zone_split(self):
+        entries = self.run['zone_entries']
+        last_zone = entries[-1] if entries else None
+        boundary = next((key for key in reversed(self.run['order'])
+                         if self.items[key]['kind'] == 'boundary'), None)
+        boundary_time = self.run['splits'][boundary]['campaign'] if boundary else None
+        if boundary_time is not None and (not last_zone or self.run['status'] == 'COMPLETED'
+                                          or boundary_time > last_zone['campaign']
+                                          or last_zone.get('boundary') == boundary):
+            changed = self.undo(boundary)
+            if changed and last_zone and last_zone.get('boundary') == boundary:
+                entries.pop()
+            return changed
+        if last_zone:
+            entries.pop()
+            return True
+        return False
+
+    def record_zone(self, name, at, boundary=None):
+        entries = self.run['zone_entries']
+        if name in self.campaign.get('zone_exclusions', ()) or any(entry['name'] == name for entry in entries):
+            return False
+        entry = dict(name=name, campaign=at, act=self.run['act'])
+        if boundary:
+            entry['boundary'] = boundary
+        entries.append(entry)
         return True
 
     def start_segment(self, key):
@@ -323,6 +381,11 @@ class Engine:
         return False
 
     def event(self, event):
+        if event.kind == 'level_up':
+            if self.active and self.run['started'] and not self.run['character']:
+                self.run.update(character=event.text, character_class=event.character_class)
+                return True
+            return False
         if event.kind == 'zone':
             self.zone = event.text
         if event.kind == 'death':
@@ -337,6 +400,7 @@ class Engine:
         at = self.elapsed()
         act = self.run['act']
         changed = False
+        boundary = None
         for segment in self.campaign['segments']:
             if (segment['act'] <= act and segment['id'] not in self.run['segments']
                     and not all(key in self.run['splits'] for key in segment['requires'])
@@ -354,6 +418,10 @@ class Engine:
                 trigger = item['trigger']
             if matches(trigger, event) and self.split(item['id'], 'automatic', at):
                 changed = True
+                if item['kind'] == 'boundary':
+                    boundary = item['id']
+        if event.kind == 'zone' and 'zone_entries' in self.run:
+            changed = self.record_zone(event.text, at, boundary) or changed
         for trial in self.campaign['trials']:
             for action, trigger in trial.get('triggers', {}).items():
                 if not matches(trigger, event):

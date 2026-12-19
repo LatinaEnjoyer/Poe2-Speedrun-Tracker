@@ -33,18 +33,18 @@ def test_manual_start_pause_resume_and_recovery(run, clock, zone):
 
 def test_skip_duplicate_and_late_completion(run, clock, zone):
     run.resume()
-    beira = 'act1_beiras_cold_resistance_gained'
+    clearfell = 'act1_clearfell_entered'
     grelwood = 'act1_the_grelwood_entered'
     clock.advance(10)
     assert run.event(zone('The Grelwood', 'G1_4'))
-    assert run.state(run.items[beira]) == 'SKIPPED'
+    assert run.state(run.items[clearfell]) == 'SKIPPED'
     clock.advance(4)
     assert not run.event(zone('The Grelwood', 'G1_4'))
-    assert run.split(beira)
-    assert run.state(run.items[beira]) == 'COMPLETED'
+    assert run.split(clearfell)
+    assert run.state(run.items[clearfell]) == 'COMPLETED'
     assert run.run['splits'][grelwood]['campaign'] == 10 * NS
-    assert run.run['splits'][beira]['campaign'] == 14 * NS
-    assert run.run['splits'][beira]['source'] == 'manual'
+    assert run.run['splits'][clearfell]['campaign'] == 14 * NS
+    assert run.run['splits'][clearfell]['source'] == 'manual'
 
 
 def test_boundary_exact_name_return_and_undo(run, clock, zone):

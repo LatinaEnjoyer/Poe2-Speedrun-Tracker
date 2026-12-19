@@ -6,14 +6,16 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QFileDialog, QFormL
                                QVBoxLayout, QWidget)
 
 from .engine import Engine
-from .records import Records, checkpoint
+from .records import Records, checkpoint, zone_entry_act
 from .theme import GREEN, RED, MUTED, mono, tone
-from .widgets import (ROLE, add_progress, button, card, combo, label, line, property_style,
+from .widgets import (ROLE, add_progress, add_zone_entries, button, card, combo, label, line, property_style,
                       time_text, tree)
 
 MODES = ['Hardcore', 'Softcore']
 REFERENCES = ['Act-relative', 'Campaign-relative']
 COMPARISONS = ['Best Campaign Run', 'Individual Personal Bests']
+MILESTONE_TYPES = ['Objectives based', 'Zone based']
+ZONE_COLUMNS = ['Zone', 'Time', 'Since Previous Zone', 'Delta']
 
 
 class Live(QWidget):
@@ -51,6 +53,20 @@ class Live(QWidget):
             self.timer_labels.append((number, detail))
             timers.addWidget(frame, 1)
         layout.addLayout(timers)
+        self.death_banner = QFrame()
+        self.death_banner.setObjectName('deathBanner')
+        banner_layout = QHBoxLayout(self.death_banner)
+        message = QVBoxLayout()
+        message.setSpacing(2)
+        self.death_title = label('', 'deathTitle')
+        self.death_detail = label()
+        message.addWidget(self.death_title)
+        message.addWidget(self.death_detail)
+        banner_layout.addLayout(message, 1)
+        self.continue_softcore = button('Continue as Softcore', lambda: window.continue_softcore())
+        banner_layout.addWidget(self.continue_softcore)
+        layout.addWidget(self.death_banner)
+        self.death_banner.hide()
         acts = QHBoxLayout()
         self.acts = []
         for number in range(1, 7):
@@ -113,8 +129,10 @@ class Live(QWidget):
 
     def refresh(self, force_scroll=False):
         engine = self.page_engine()
+        zone_based = bool(engine and 'zone_entries' in engine.run)
+        self.refresh_death_banner(engine)
         active = bool(engine and engine.active)
-        self.new.setEnabled(not (self.window.engine and self.window.engine.active) and self.window.writable)
+        self.new.setEnabled(self.window.writable)
         self.toggle.setEnabled(active)
         self.split.setEnabled(active and engine.run['started'])
         act = self.inspect or (engine.run['act'] if engine else 1)
@@ -128,6 +146,8 @@ class Live(QWidget):
         if active:
             self.menu.addAction('Register Death…', self.window.death)
             self.menu.addAction('Abandon Run…', self.window.abandon)
+            if zone_based and engine.run['started']:
+                self.menu.addAction('Manual Act Split', self.window.manual_act_split)
             for trial in engine.campaign['trials']:
                 if trial['act'] <= engine.run['act'] and engine.run['started']:
                     self.trial_menu(self.menu.addMenu(trial['name']), engine, trial['id'])
@@ -136,10 +156,12 @@ class Live(QWidget):
             state = (('Running' if engine.running else 'Paused' if run['started'] else 'Ready')
                      if active else run['status'].title())
             mode = run['mode'].title()
-            death = f"  ·  Deaths {len(run['deaths'])}" if run['mode'] == 'SOFTCORE' else ''
-            if run['status'] == 'DEAD':
-                death = f"  ·  Died at {time_text(run['elapsed'], hours=True)}"
-            self.metadata.setText(f"{run['character']}  ·  {mode}  ·  {state}{death}")
+            character = run['character'] or 'Waiting for character level-up'
+            if run['character_class']:
+                character += f"  ·  {run['character_class']}"
+            if zone_based:
+                character += '  ·  Zone based'
+            self.metadata.setText(f"{character}  ·  {mode}  ·  {state}")
         else:
             other_active = self.window.engine and self.window.engine.active
             self.metadata.setText('A run is active on the other tab.' if other_active else
@@ -169,16 +191,26 @@ class Live(QWidget):
         self.record_key = view_key
         old_next = self.next_key if same_view else None
         self.progress.clear()
+        self.progress.setHeaderLabels(ZONE_COLUMNS if zone_based else ['Milestone', 'Time', 'PB', 'Delta'])
+        self.progress.setColumnWidth(2, 145 if zone_based else 78)
         self.rows = {}
-        choices = engine.choices() if engine and active and act == engine.run['act'] else []
+        choices = engine.choices() if engine and active and not zone_based and act == engine.run['act'] else []
         self.next_key = choices[0]['id'] if choices else None
+        last_zone = None
         if engine:
             records = self.window.live_records()
             reference = 'campaign' if self.reference.currentIndex() else 'relative'
+            if zone_based:
+                expected = self.window.campaign['zone_route'][str(act)]
+                last_zone = add_zone_entries(self.progress, engine.run, act, records, reference, expected)
+                self.next_key = (len(engine.run['zone_entries']), act)
+                count = sum(zone_entry_act(engine.run, entry) == act for entry in engine.run['zone_entries'])
+                self.count.setText(f'Act {act}   ·   {count} zones')
             self.rows = add_progress(self.progress, engine, act, records, reference, next_key=self.next_key)
-            count = sum(i['act'] == act and i['id'] in engine.run['splits'] for i in engine.items.values())
-            total = sum(i['act'] == act for i in engine.items.values())
-            self.count.setText(f'Act {act}   ·   {count}/{total}')
+            if not zone_based:
+                count = sum(i['act'] == act and i['id'] in engine.run['splits'] for i in engine.items.values())
+                total = sum(i['act'] == act for i in engine.items.values())
+                self.count.setText(f'Act {act}   ·   {count}/{total}')
             self.update_deltas(engine, records)
             for key in expanded:
                 if key in self.rows:
@@ -187,8 +219,8 @@ class Live(QWidget):
                 self.progress.setCurrentItem(self.rows[selected_key[1]])
             should_scroll = force_scroll or (self.follow and self.window.settings['autoscroll']
                                             and self.next_key != old_next and self.inspect is None)
-            if should_scroll and self.next_key in self.rows:
-                row = self.rows[self.next_key]
+            row = last_zone if zone_based else self.rows.get(self.next_key)
+            if should_scroll and row:
                 if row.parent():
                     row.parent().setExpanded(True)
                 self.progress.scrollToItem(row, QAbstractItemView.ScrollHint.PositionAtCenter)
@@ -219,15 +251,31 @@ class Live(QWidget):
             detail.setText(f'Act {act} PB   {time_text(act_ref.time if act_ref else None)}')
             tone(detail, MUTED)
 
+    def refresh_death_banner(self, engine):
+        run = engine.run if engine else None
+        self.death_banner.setVisible(bool(run and run['deaths']))
+        if not run or not run['deaths']:
+            return
+        death = run['deaths'][-1]
+        zone = death['zone'] or 'Unknown area'
+        at = time_text(death['campaign'], hours=True)
+        ended = run['status'] == 'DEAD'
+        property_style(self.death_banner, 'hardcoreDeath', ended)
+        property_style(self.death_title, 'hardcoreDeath', ended)
+        self.death_title.setText('Run ended — character died' if ended else f"Death #{len(run['deaths'])} in {zone}")
+        self.death_detail.setText(f'{zone}  ·  {at}' if ended else f'At {at}')
+        self.continue_softcore.setVisible(self.window.can_continue_softcore(run))
+
     def page_engine(self):
         engine = self.window.engine
-        return engine if engine and bool(engine.run.get('simple')) == self.simple else None
+        if engine and bool(engine.run.get('simple')) == self.simple:
+            return engine
 
     def tick(self):
         engine = self.page_engine()
-        for index, value in enumerate((engine.elapsed() if engine else 0,
-                                       engine.act_duration(engine.run['act']) if engine else 0)):
-            self.timer_labels[index][0].setText(time_text(value, hours=True))
+        self.timer_labels[0][0].setText(time_text(engine.elapsed() if engine else 0, hours=True))
+        act_time = engine.act_duration(engine.run['act']) if engine else 0
+        self.timer_labels[1][0].setText(time_text(act_time, hours=True))
         for index, widget in enumerate(self.acts, 1):
             widget.setText(f'Act {index}\n{time_text(engine.act_duration(index) if engine else None)}')
             property_style(widget, 'active', bool(engine and index == engine.run['act']))
@@ -274,6 +322,12 @@ class Live(QWidget):
             menu.addAction('Complete Milestone', lambda: self.window.manual_item(key))
         elif kind == 'segment':
             menu.addAction('Start Segment', lambda: self.window.change(engine.start_segment(key)))
+            if 'zone_entries' in engine.run:
+                definition = next(s for s in engine.campaign['segments'] if s['id'] == key)
+                for required in definition['requires']:
+                    if required not in engine.run['splits']:
+                        menu.addAction(f"Mark {engine.items[required]['name']}",
+                                       lambda checked=False, item=required: self.window.manual_item(item))
         elif kind == 'trial':
             self.trial_menu(menu, engine, key)
         if not menu.isEmpty():
@@ -308,10 +362,12 @@ class History(QWidget):
         self.detail = tree(['Progression', 'Time', 'PB', 'Delta'])
         detail.addWidget(self.detail, 1)
         actions = QHBoxLayout()
-        self.resume = button('Open Active Run', window.open_active)
+        self.resume = button('Open Active Run', lambda: window.open_active(self.selected_id()))
+        self.continue_softcore = button('Continue as Softcore',
+                                        lambda: window.continue_softcore(self.selected_id()))
         self.delete = button('Delete…', self.delete_run)
         self.compare = button('Compare…', self.compare_run)
-        for widget in (self.resume, self.delete, self.compare):
+        for widget in (self.resume, self.continue_softcore, self.delete, self.compare):
             actions.addWidget(widget)
         detail.addLayout(actions)
         splitter.addWidget(pane)
@@ -342,7 +398,8 @@ class History(QWidget):
         self.runs.blockSignals(True)
         self.runs.clear()
         for run in runs:
-            character = run['character'] + (' · Simple' if run.get('simple') else '')
+            kind = ' · Zone' if 'zone_entries' in run else ' · Simple' if run.get('simple') else ''
+            character = (run['character'] or 'Unknown character') + kind
             row = QTreeWidgetItem(self.runs, [character, run['mode'].title(),
                                               time_text(run['elapsed'], hours=True),
                                               run['status'].replace('_', ' ').title()])
@@ -370,20 +427,26 @@ class History(QWidget):
         self.delete.setEnabled(bool(run) and self.window.writable)
         self.compare.setEnabled(bool(run and run['status'] != 'IN_PROGRESS'))
         self.resume.setEnabled(bool(run and run['status'] == 'IN_PROGRESS'))
+        self.continue_softcore.setVisible(self.window.can_continue_softcore(run))
         if not run:
             self.summary.setText('Select a run')
             return
         simple = run.get('simple', False)
-        self.detail.setHeaderLabels(['Act' if simple else 'Progression', 'Time', 'PB', 'Delta'])
+        zone_only = 'zone_entries' in run
+        columns = ZONE_COLUMNS if zone_only else ['Act' if simple else 'Progression', 'Time', 'PB', 'Delta']
+        self.detail.setColumnCount(len(columns))
+        self.detail.setHeaderLabels(columns)
+        self.detail.setColumnWidth(2, 145 if zone_only else 78)
         state = run['status'].replace('_', ' ').title()
         deaths = ''
         if run['mode'] == 'SOFTCORE':
             deaths = f"  ·  {len(run['deaths'])} deaths"
         elif run['status'] == 'DEAD':
             deaths = f"  ·  Died at {time_text(run['deaths'][-1]['campaign'], hours=True)}"
-        run_type = '  ·  Simple Run' if simple else ''
+        run_type = '  ·  Zone based' if zone_only else '  ·  Simple Run' if simple else ''
+        origin = '  ·  Started in Hardcore' if run.get('started_in_hardcore') else ''
         self.summary.setText(f"{run['character']}  ·  {run['character_class'] or '—'}  ·  {run['league'] or '—'}{run_type}\n"
-                             f"{run['mode'].title()}  ·  {state}  ·  {time_text(run['elapsed'], hours=True)}{deaths}\n"
+                             f"{run['mode'].title()}{origin}  ·  {state}  ·  {time_text(run['elapsed'], hours=True)}{deaths}\n"
                              f"{run['created']}\n{run['id']}")
         engine = Engine(run)
         records = Records(self.window.history, run['mode'], run['id'],
@@ -397,6 +460,9 @@ class History(QWidget):
             duration = engine.act_duration(act) if done or not simple else None
             row = line(self.detail, f'Act {act}  ·  {state}', duration,
                        record.time if record and done else None)
+            if zone_only:
+                expected = self.window.campaign['zone_route'][str(act)]
+                add_zone_entries(row, run, act, records, reference, expected)
             if not simple:
                 add_progress(row, engine, act, records, reference, history=True)
         if run['deaths']:
@@ -404,6 +470,10 @@ class History(QWidget):
             for index, death in enumerate(run['deaths'], 1):
                 key = death.get('milestone')
                 milestone = engine.items[key]['name'] if key in engine.items else '—'
+                if zone_only:
+                    prior = next((entry['name'] for entry in reversed(run['zone_entries'])
+                                  if entry['campaign'] <= death['campaign']), None)
+                    milestone = f'{prior} entered' if prior else '—'
                 row = line(root, f"{index}  ·  Act {death['act']}  ·  {death['zone'] or 'Unknown zone'}",
                            death['campaign'])
                 row.setToolTip(0, f"Act time {time_text(death['relative'])}\nPrevious split · {milestone}")
@@ -542,6 +612,9 @@ class Settings(QWidget):
         self.mode = combo(MODES)
         self.mode.setCurrentText(window.settings['mode'])
         form.addRow('Default game mode', self.mode)
+        self.milestone_type = combo(MILESTONE_TYPES)
+        self.milestone_type.setCurrentText(window.settings['milestone_type'])
+        form.addRow('Preferred milestone type', self.milestone_type)
         self.autoscroll = QCheckBox('Follow the current milestone')
         self.autoscroll.setChecked(window.settings['autoscroll'])
         form.addRow(self.autoscroll)
@@ -575,4 +648,5 @@ class Settings(QWidget):
                                         hotkeys={key: field.text().strip() for key, field in self.hotkeys.items()},
                                         reference=self.reference.currentText(),
                                         comparison=self.comparison.currentText(), mode=self.mode.currentText(),
+                                        milestone_type=self.milestone_type.currentText(),
                                         autoscroll=self.autoscroll.isChecked(), remember=self.geometry.isChecked()))

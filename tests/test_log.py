@@ -1,4 +1,17 @@
+import pytest
+
+from tracker.engine import Engine, NS, new_run
 from tracker.log import Event, LogTail, Parser
+
+
+@pytest.fixture
+def legacy_reward_run(run):
+    item = dict(id='act2_sisters_of_garukhan_activated', act=2, kind='sequential',
+                name='Sisters of Garukhan activated',
+                trigger=dict(type='reward', text='+10% to [Resistances|Lightning Resistance].',
+                             zone='The Spires of Deshar', area='G2_9_2'))
+    run.campaign['milestones'].append(item)
+    return Engine(run.run, run.clock)
 
 
 def info(body, tick=100, pid=123):
@@ -50,6 +63,27 @@ def test_death_framing_and_duplicates(run):
     assert len(run.run['deaths']) == 1
 
 
+def test_first_level_up_links_reward_and_death_to_run(legacy_reward_run):
+    run = legacy_reward_run
+    parser = Parser()
+    run.run.update(character='', character_class='', mode='HARDCORE')
+    assert not run.event(parser.parse(info(': Earlier (Warrior) is now level 2', 101)))
+    assert run.resume()
+    assert not parser.parse(info('#Somebody: Runner (Duelist) is now level 2', 102))
+    assert run.event(parser.parse(info(': Runner (Duelist) is now level 2', 103)))
+    assert not run.event(parser.parse(info(': Other (Witch) is now level 2', 104)))
+    assert (run.snapshot()['character'], run.snapshot()['character_class']) == ('Runner', 'Duelist')
+    assert run.event(parser.parse(loading('Vastiri Outskirts', 105)))
+    parser.parse(generating('G2_9_2'))
+    run.event(parser.parse(loading('The Spires of Deshar', 106)))
+    reward = 'has received +10% to [Resistances|Lightning Resistance].'
+    assert not run.event(parser.parse(info(f': Other {reward}', 107)))
+    assert run.event(parser.parse(info(f': Runner {reward}', 108)))
+    assert not run.event(parser.parse(info(': Other has been slain.', 109)))
+    assert run.event(parser.parse(info(': Runner has been slain.', 110)))
+    assert run.run['status'] == 'DEAD'
+
+
 def test_tail_historical_partial_truncation_and_replacement(tmp_path):
     path = tmp_path / 'Client.txt'
     historical = loading('The Riverbank')
@@ -90,15 +124,75 @@ def test_tail_seeds_dialogue_context_without_emitting_history(tmp_path):
     assert tail.poll()[0].zone == 'Square of the Saviour'
 
 
-def test_character_rewards_require_selected_character_and_correct_zone(run):
+def test_character_rewards_require_selected_character_and_correct_zone(legacy_reward_run):
+    run = legacy_reward_run
     parser = Parser()
     run.resume()
+    run.event(parser.parse(loading('Vastiri Outskirts')))
+    lightning = '+10% to [Resistances|Lightning Resistance].'
     parser.parse(generating('G1_2'))
-    run.event(parser.parse(loading('Clearfell')))
-    cold = '+10% to [Resistances|Cold Resistance].'
-    assert not run.event(parser.parse(info(f': OtherRunner has received {cold}', 110)))
-    assert run.event(parser.parse(info(f': TestRunner has received {cold}', 111)))
-    assert 'act1_beiras_cold_resistance_gained' in run.run['splits']
+    run.event(parser.parse(loading('Clearfell', 101)))
+    assert not run.event(parser.parse(info(f': TestRunner has received {lightning}', 102)))
+    parser.parse(generating('G2_9_2'))
+    run.event(parser.parse(loading('The Spires of Deshar', 103)))
+    assert not run.event(parser.parse(info(f': OtherRunner has received {lightning}', 104)))
+    assert run.event(parser.parse(info(f': TestRunner has received {lightning}', 105)))
+    assert 'act2_sisters_of_garukhan_activated' in run.run['splits']
+
+
+def test_zone_run_first_entries_and_independent_trial_timers(campaign, clock):
+    run = Engine(new_run(campaign, 'Runner', 'Duelist', '', 'SOFTCORE', zone_only=True), clock)
+    parser = Parser()
+    run.resume()
+    assert run.event(parser.parse(loading('An Unlisted Town', 100)))
+    assert run.event(parser.parse(loading('An Unlisted Side Area', 101)))
+    assert not run.event(parser.parse(loading('An Unlisted Town', 102)))
+    run.event(Event('zone', 'Vastiri Outskirts'))
+    run.event(Event('zone', 'Keth', 'G2_4_1'))
+    clock.advance(2)
+    run.event(Event('zone', 'Deshar', 'G2_8'))
+    relic_route = next(s for s in campaign['segments'] if s['id'] == 'act2_relic_route')
+    assert run.segment_result(relic_route) == (2 * NS, True)
+    parser.parse(generating('Sanctum_1_Foyer_1', seed=41))
+    assert run.event(parser.parse(loading('Trial of the Sekhemas', 103)))
+    clock.advance(7)
+    assert run.event(parser.parse(info('Achivement stored: FRAscend1', 104)))
+    parser.parse(generating('Sanctum_1_Foyer_1', seed=42))
+    assert not run.event(parser.parse(loading('Trial of the Sekhemas', 105)))
+    run.event(Event('zone', 'Sandswept Marsh'))
+    parser.parse(generating('G3_10'))
+    assert run.event(parser.parse(loading('The Trial of Chaos', 106)))
+    assert len(run.run['attempts']) == 1
+    clock.advance(3)
+    assert run.event(parser.parse(info('The Trialmaster: Challenger... Prove yourself worthy of Chaos.', 107)))
+    clock.advance(11)
+    assert run.event(parser.parse(info('The Trialmaster: A trial well completed; approach the altar and claim your reward.', 108)))
+    assert [a['end'] - a['start'] for a in run.run['attempts']] == [7 * NS, 11 * NS]
+    for boundary in campaign['boundaries'][3:]:
+        run.event(Event('zone', boundary['name']))
+    assert run.run['status'] == 'COMPLETED'
+    assert not run.event(parser.parse(loading('An Unlisted Endgame Area', 109)))
+    entries = run.snapshot()['zone_entries']
+    assert [e['name'] for e in entries].count('An Unlisted Town') == 1
+    assert entries[-1]['name'] == 'The Ziggurat Refuge'
+    assert entries[-1]['campaign'] == 23 * NS
+    assert run.undo_zone_split()
+    assert run.active and not run.running
+    assert entries[-1]['name'] == 'All That Remains'
+
+
+def test_zone_route_exclusions_apply_to_preview_and_splits(campaign, clock):
+    run = Engine(new_run(campaign, 'Runner', 'Duelist', '', 'SOFTCORE', zone_only=True), clock)
+    run.resume()
+    removed = {'The Riverbank', 'Root Hollow', "The Dreadnought's Wake",
+               'Library of Kamasa', 'Isle of Decay', 'Brinerot Cove'}
+    assert not any(removed.intersection(names) for names in campaign['zone_route'].values())
+    for zone in removed:
+        assert not run.event(Event('zone', zone))
+        assert not run.record_zone(zone, run.elapsed())
+    assert not run.run['zone_entries']
+    act_three = campaign['zone_route']['3']
+    assert act_three.index('The Venom Crypts') < act_three.index('Infested Barrens')
 
 
 def test_sekhemas_claim_stops_active_timer_and_deduplicates(run, clock, zone):

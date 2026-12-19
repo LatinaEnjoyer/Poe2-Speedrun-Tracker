@@ -7,6 +7,7 @@ PREFIX = re.compile(r'^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d \d+ [\da-fA-F]+ \[(INFO|DE
 AREA = re.compile(r'Generating level \d+ area "([^"]+)" with seed (\d+)')
 LOAD = re.compile(r'\[LOADING SCREEN\] \((.+)\) Duration = \d+(?:\.\d+)? seconds')
 DEATH = re.compile(r': ([^\s:#%$@&<>]+) has been slain\.')
+LEVEL_UP = re.compile(r': ([^\s:#%$@&<>]+) \(([^()]+)\) is now level \d+')
 REWARD = re.compile(r': ([^\s:#%$@&<>]+) has received (.+\.)')
 WEAPON_POINTS = ': You have received 2 Weapon Set Passive Skill Points.'
 CHUNK = 256 * 1024
@@ -20,6 +21,7 @@ class Event:
     zone: str | None = None
     character: str | None = None
     seed: int | None = None
+    character_class: str | None = None
 
 
 class Parser:
@@ -55,6 +57,8 @@ class Parser:
                 event = Event('zone', zone, area, zone, seed=seed)
             elif match := DEATH.fullmatch(body):
                 event = Event('death', match[1])
+            elif match := LEVEL_UP.fullmatch(body):
+                event = Event('level_up', match[1], character_class=match[2])
             elif pid in self.zones and (match := REWARD.fullmatch(body)):
                 zone, area = self.zones[pid]
                 event = Event('reward', match[2], area, zone, match[1])

@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 14,
   "zone_exclusions": [
     "The Riverbank",
     "Root Hollow",
@@ -115,8 +115,7 @@
       "Tavakai's Dream",
       "Oriana's Dream",
       "Domain of the Beast",
-      "Nexus of Nightmare",
-      "The Ziggurat Refuge"
+      "Nexus of Nightmare"
     ]
   },
   "boundaries": [
@@ -187,14 +186,12 @@
       }
     },
     {
-      "name": "The Ziggurat Refuge",
+      "name": "The Beast killed",
       "trigger": {
-        "type": "zone",
-        "name": "The Ziggurat Refuge",
-        "areas": [
-          "G_Endgame_Town"
-        ],
-        "observations": 9
+        "type": "dialogue",
+        "text": "The Hooded One: And so at last... it is done!",
+        "zone": "Nexus of Nightmare",
+        "area": "G6_6_2"
       }
     }
   ],
@@ -1361,7 +1358,10 @@
         "text": "The Hooded One: I shall free her. Stand back.",
         "zone": "Asala's Dream",
         "area": "G6_2",
-        "observations": 2
+        "observations": 2,
+        "aliases": [
+          "Asala, the Divine Sekhema: No! The waters are mine!"
+        ]
       },
       "manualFallback": true,
       "group": "asalas_dream"
@@ -1389,10 +1389,13 @@
       "kind": "flexible",
       "trigger": {
         "type": "dialogue",
-        "text": "Doryani, the Prodigium: Time... is fleeting... a slow decay of the flesh... and mind... but now... we are free!",
+        "text": "Doryani, the Prodigium: What have you done!? I must... finish... what I started...!",
         "zone": "Doryani's Dream",
         "observations": 3,
-        "area": "G6_3"
+        "area": "G6_3",
+        "aliases": [
+          "The Hooded One: I will untether him. Stand back."
+        ]
       },
       "manualFallback": true,
       "group": "doryanis_dream"
@@ -1423,7 +1426,11 @@
         "text": "Tavakai, The Ngakuramakoi: This... this cannot be! NOOOOO!",
         "zone": "Tavakai's Dream",
         "observations": 2,
-        "area": "G6_4"
+        "area": "G6_4",
+        "aliases": [
+          "The Hooded One: He still lives.",
+          "The Hooded One: I will free him. Stand back."
+        ]
       },
       "manualFallback": true,
       "group": "tavakais_dream"
@@ -1491,28 +1498,12 @@
       "id": "act6_the_beast_killed",
       "act": 6,
       "name": "The Beast killed",
-      "kind": "sequential",
-      "trigger": {
-        "type": "dialogue",
-        "text": "Doryani: He... is gone. But through his sacrifice, we have a chance.",
-        "zone": "Nexus of Nightmare",
-        "area": "G6_6_2",
-        "observations": 1
-      },
-      "manualFallback": true
-    },
-    {
-      "id": "act6_the_ziggurat_refuge_entered",
-      "act": 6,
-      "name": "The Ziggurat Refuge entered",
       "kind": "boundary",
       "trigger": {
-        "type": "zone",
-        "name": "The Ziggurat Refuge",
-        "areas": [
-          "G_Endgame_Town"
-        ],
-        "observations": 9
+        "type": "dialogue",
+        "text": "The Hooded One: And so at last... it is done!",
+        "zone": "Nexus of Nightmare",
+        "area": "G6_6_2"
       },
       "manualFallback": true
     }

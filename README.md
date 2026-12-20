@@ -21,6 +21,10 @@ A Hardcore death stops the timer and shows a red banner. Select **Continue as So
 Use **Active Runs** to switch between unfinished runs of any type. Creating or switching to a run pauses the previous one. When your character is ready in the game, select **Start** or **Resume** on the chosen run. Only that running timer receives live progression. Unfinished runs are saved across restarts.
 
 The gold stopwatch icon has a green dot in its top-right corner while the timer is running.
+
+Enable the timer overlay in **Settings → Timer Overlay** to show the selected run's time while Path of Exile 2 is in focus. To move it, clear **Lock overlay position**, save, return to the game, and drag the timer. Lock it again to let clicks pass through. Switching away from the game hides the overlay and leaves the timer running. The Hooded One's post-fight line after The Beast in Nexus of Nightmare ends Act 6 and the campaign, and the overlay hides.
+
+The tracker warns if it detects combat activity or a pending milestone while the selected timer is stopped. The warning leaves the timer and splits untouched. Closing the tracker with a running timer asks for confirmation.
 6. If a route bypasses a boundary or the log misses one, manually complete that transition milestone before recording the next act. Manual corrections use the elapsed time shown at the time of the correction. When an automatic split has been undone, reapply it manually if needed.
 7. Click an act card to inspect its progression. **Return to current act** exits inspection. **Go to current split** restores scroll following after manual scrolling.
 

@@ -36,6 +36,20 @@ def test_parser_exact_metadata_and_area():
     assert parser.parse('You have entered Kingsmarch') is None
 
 
+def test_combat_audio_requires_game_zone_and_specific_activity():
+    parser = Parser()
+    audio = 'No NPC found for CharacterAudioEvents response: Squire_RareKillResponse_Random'
+    assert parser.parse(info(audio, 100).replace('[INFO', '[WARN')) is None
+    parser.parse(generating('G1_town'))
+    parser.parse(loading('Clearfell Encampment', 101))
+    assert parser.parse(info(audio, 102).replace('[INFO', '[WARN')) is None
+    parser.parse(generating('G1_2'))
+    parser.parse(loading('Clearfell', 103))
+    skill = audio.replace('RareKillResponse', 'SkillResponse')
+    assert parser.parse(info(skill, 104).replace('[INFO', '[WARN')) is None
+    assert parser.parse(info(audio, 105).replace('[INFO', '[WARN')).kind == 'combat'
+
+
 def test_verified_boss_context_and_combat_dialogue(run):
     parser = Parser()
     run.resume()
@@ -168,17 +182,21 @@ def test_zone_run_first_entries_and_independent_trial_timers(campaign, clock):
     clock.advance(11)
     assert run.event(parser.parse(info('The Trialmaster: A trial well completed; approach the altar and claim your reward.', 108)))
     assert [a['end'] - a['start'] for a in run.run['attempts']] == [7 * NS, 11 * NS]
-    for boundary in campaign['boundaries'][3:]:
+    for boundary in campaign['boundaries'][3:-1]:
         run.event(Event('zone', boundary['name']))
+    parser.parse(generating('G6_6_2'))
+    assert run.event(parser.parse(loading('Nexus of Nightmare', 109)))
+    assert not run.event(parser.parse(info('Doryani: He... is gone. But through his sacrifice, we have a chance.', 110)))
+    assert run.event(parser.parse(info('The Hooded One: And so at last... it is done!', 111)))
     assert run.run['status'] == 'COMPLETED'
-    assert not run.event(parser.parse(loading('An Unlisted Endgame Area', 109)))
+    assert not run.event(parser.parse(loading('An Unlisted Endgame Area', 112)))
     entries = run.snapshot()['zone_entries']
     assert [e['name'] for e in entries].count('An Unlisted Town') == 1
-    assert entries[-1]['name'] == 'The Ziggurat Refuge'
+    assert entries[-1]['name'] == 'Nexus of Nightmare'
     assert entries[-1]['campaign'] == 23 * NS
     assert run.undo_zone_split()
     assert run.active and not run.running
-    assert entries[-1]['name'] == 'All That Remains'
+    assert entries[-1]['name'] == 'Nexus of Nightmare'
 
 
 def test_zone_route_exclusions_apply_to_preview_and_splits(campaign, clock):

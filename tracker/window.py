@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from threading import Event as StopEvent, Thread
 
-from PySide6.QtCore import QByteArray, QObject, QSignalBlocker, QTimer, Signal
+from PySide6.QtCore import QByteArray, QObject, QPoint, QSignalBlocker, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QFormLayout,
                                QComboBox, QHBoxLayout, QInputDialog, QLineEdit, QMainWindow, QMessageBox,
@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, 
 from .engine import Engine, can_continue_softcore, load_campaign, new_run, upgrade_active_triggers
 from .hotkeys import Hotkeys
 from .log import LogTail
+from .overlay import FocusedGame, TimerOverlay
 from .pages import Bests, COMPARISONS, History, Live, MILESTONE_TYPES, MODES, REFERENCES, Settings
 from .records import Records, zone_entry_act, zone_entry_time
 from .storage import StorageError
@@ -24,6 +25,7 @@ CHARACTER_CLASSES = (
 
 DEFAULTS = dict(path='', leagues=[], reference=REFERENCES[0], comparison=COMPARISONS[0], mode=MODES[0],
                 milestone_type=MILESTONE_TYPES[0], autoscroll=True, remember=True, placement='',
+                show_overlay=False, lock_overlay=True, overlay_offset=[24, 24],
                 hotkeys={'Start / Pause / Resume': 'F6', 'Manual Split': 'F7',
                          'Undo Last Split': 'F8', 'Reset Run': 'F9'})
 
@@ -63,6 +65,7 @@ class Window(QMainWindow):
         self.settings = deepcopy(DEFAULTS)
         self.history = []
         self.engine = None
+        self.timer_warning = None
         self.paused_runs = {}
         self.reference_history = []
         errors = []
@@ -147,6 +150,14 @@ class Window(QMainWindow):
         self.timer.timeout.connect(self.live.tick)
         self.timer.timeout.connect(self.simple_live.tick)
         self.timer.start(250)
+        self.game_focus = FocusedGame()
+        self.overlay = TimerOverlay()
+        self.overlay.offset = QPoint(*self.settings['overlay_offset'])
+        self.overlay.moved.connect(self.save_overlay_position)
+        self.overlay_timer = QTimer(self)
+        self.overlay_timer.setInterval(100)
+        self.overlay_timer.timeout.connect(self.update_overlay)
+        self.apply_overlay_settings()
         self.checkpoint = QTimer(self)
         self.checkpoint.timeout.connect(self.periodic_save)
         self.checkpoint.start(5000)
@@ -213,6 +224,32 @@ class Window(QMainWindow):
                     changed = True
             if changed:
                 self.change(True)
+        elif self.engine and self.engine.active:
+            self.check_paused_activity(events)
+
+    def check_paused_activity(self, events):
+        if self.timer_warning and self.timer_warning[0] == 'milestone':
+            return
+        warning = self.timer_warning
+        for event in events:
+            if milestone := self.engine.paused_milestone(event):
+                warning = ('milestone', f'Detected: {milestone}')
+                break
+            if event.kind == 'combat' and warning is None:
+                warning = ('combat', 'Combat activity detected')
+        if warning != self.timer_warning:
+            self.timer_warning = warning
+            self.refresh_runs()
+
+    def timer_warning_title(self):
+        if not self.timer_warning or not self.engine or not self.engine.active or self.engine.running:
+            return ''
+        running_before = self.engine.run['started']
+        title = 'Timer paused' if running_before else 'Timer not started'
+        hotkey = self.settings['hotkeys']['Start / Pause / Resume']
+        if hotkey:
+            title += f' · Press {hotkey}'
+        return title
 
     def save_runs(self):
         if not self.writable:
@@ -255,6 +292,8 @@ class Window(QMainWindow):
         if self.windowIcon().cacheKey() != icon.cacheKey():
             self.setWindowIcon(icon)
         self.refresh_active_picker()
+        if self.overlay_timer.isActive():
+            self.update_overlay()
         self.live.refresh()
         self.simple_live.refresh()
         current = self.stack.currentWidget()
@@ -311,6 +350,8 @@ class Window(QMainWindow):
             self.refresh_active_picker()
             return
         self.reference_history = list(self.history)
+        self.timer_warning = None
+        self.restart_monitor(prime=True)
         page = self.run_page(run)
         page.inspect = None
         page.follow = True
@@ -362,11 +403,14 @@ class Window(QMainWindow):
     def toggle(self):
         if not self.engine or not self.engine.active:
             return
+        self.timer_warning = None
         if self.engine.running:
-            self.change(self.engine.pause())
+            changed = self.engine.pause()
+            self.restart_monitor(prime=True)
         else:
             self.restart_monitor(prime=True)
-            self.change(self.engine.resume())
+            changed = self.engine.resume()
+        self.change(changed)
 
     def manual_item(self, key):
         if self.engine and self.engine.active and self.engine.run['started']:
@@ -561,6 +605,7 @@ class Window(QMainWindow):
         self.settings.update(data)
         self.live.apply_settings()
         self.hotkey_status()
+        self.apply_overlay_settings()
         if rebuild_monitor:
             self.restart_monitor()
         if self.save_settings():
@@ -568,7 +613,28 @@ class Window(QMainWindow):
         self.live.refresh()
         self.simple_live.refresh()
 
+    def apply_overlay_settings(self):
+        self.overlay.set_locked(self.settings['lock_overlay'])
+        if self.settings['show_overlay']:
+            self.overlay_timer.start()
+            self.update_overlay()
+        else:
+            self.overlay_timer.stop()
+            self.overlay.hide()
+
+    def update_overlay(self):
+        bounds = self.game_focus.rect() if self.engine and self.engine.run['status'] != 'COMPLETED' else None
+        self.overlay.update_timer(bounds, self.engine.elapsed() if bounds else None, self.timer_warning_title())
+
+    def save_overlay_position(self, point):
+        self.settings['overlay_offset'] = [point.x(), point.y()]
+        self.save_settings()
+
     def closeEvent(self, event):
+        if self.engine and self.engine.running and not self.confirm(
+                'Timer is running', 'Close the tracker and save this run paused?'):
+            event.ignore()
+            return
         if (self.engine or self.paused_runs) and self.writable and not self.save_runs():
             if not self.confirm('Save Failed', f'{self.storage_error}\n\nClose anyway?'):
                 event.ignore()
@@ -577,5 +643,7 @@ class Window(QMainWindow):
             self.settings['placement'] = bytes(self.saveGeometry().toBase64()).decode('ascii')
             self.save_settings()
         self.stop_monitor.set()
+        self.overlay_timer.stop()
+        self.overlay.close()
         self.hotkeys.clear()
         super().closeEvent(event)

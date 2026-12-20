@@ -3,12 +3,15 @@ from collections import OrderedDict
 from dataclasses import dataclass
 import re
 
-PREFIX = re.compile(r'^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d \d+ [\da-fA-F]+ \[(INFO|DEBUG) Client (\d+)\] (.*)$')
+PREFIX = re.compile(r'^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d \d+ [\da-fA-F]+ \[(INFO|DEBUG|WARN) Client (\d+)\] (.*)$')
 AREA = re.compile(r'Generating level \d+ area "([^"]+)" with seed (\d+)')
 LOAD = re.compile(r'\[LOADING SCREEN\] \((.+)\) Duration = \d+(?:\.\d+)? seconds')
 DEATH = re.compile(r': ([^\s:#%$@&<>]+) has been slain\.')
 LEVEL_UP = re.compile(r': ([^\s:#%$@&<>]+) \(([^()]+)\) is now level \d+')
 REWARD = re.compile(r': ([^\s:#%$@&<>]+) has received (.+\.)')
+COMBAT_AUDIO = re.compile(r'No NPC found for CharacterAudioEvents response: \w+_(RareKillResponse|AggroGeneric)_Random')
+TOWNS = {'Clearfell Encampment', 'The Ardura Caravan', 'Ziggurat Encampment',
+         'Kingsmarch', 'The Hideaway', 'All That Remains', 'The Ziggurat Refuge'}
 WEAPON_POINTS = ': You have received 2 Weapon Set Passive Skill Points.'
 CHUNK = 256 * 1024
 
@@ -43,12 +46,18 @@ class Parser:
             return None
         level, pid, body = match.groups()
         event = None
+        if level == 'WARN' and not COMBAT_AUDIO.fullmatch(body):
+            return None
         if pid != self.pid:
             self.reset_context()
             self.pid = pid
         if level == 'DEBUG' and (match := AREA.fullmatch(body)):
             self.pending[pid] = (match[1], int(match[2]))
             self.zones.pop(pid, None)
+        elif level == 'WARN' and pid in self.zones:
+            zone, area = self.zones[pid]
+            if zone not in TOWNS and 'hideout' not in zone.casefold() and not (area or '').lower().endswith('_town'):
+                event = Event('combat', body, area, zone)
         elif level == 'INFO':
             if match := LOAD.fullmatch(body):
                 zone = match[1]

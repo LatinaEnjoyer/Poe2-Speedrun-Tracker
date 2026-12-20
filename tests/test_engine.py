@@ -136,16 +136,29 @@ def test_full_campaign_ignores_islands_and_allows_flexible_dreams(run, clock, zo
     run.event(zone("Doryani's Dream"))
     clock.advance(8)
     doryani = run.items['act6_doryani_defeated']['trigger']
+    early = ('Doryani, the Prodigium: Time... is fleeting... a slow decay of the flesh... '
+             'and mind... but now... we are free!')
+    assert not run.event(Event('dialogue', early, 'G6_3', "Doryani's Dream"))
     assert not run.event(Event('dialogue', doryani['text'], zone='The Black Chambers'))
     assert run.event(Event('dialogue', doryani['text'], zone="Doryani's Dream"))
-    assert not run.event(Event('dialogue', doryani['text'], zone="Doryani's Dream"))
+    clock.advance(12)
+    assert not run.event(Event('dialogue', doryani['aliases'][0], 'G6_3', "Doryani's Dream"))
+    segment = next(s for s in run.campaign['segments'] if s['id'] == 'doryanis_dream')
+    assert run.segment_result(segment) == (8 * NS, True)
     run.event(zone("Asala's Dream"))
+    asala = run.items['act6_asala_defeated']['trigger']
+    assert run.event(Event('dialogue', asala['aliases'][0], 'G6_2', "Asala's Dream"))
+    tavakai = run.items['act6_tavakai_defeated']['trigger']
+    assert not run.event(Event('dialogue', tavakai['aliases'][0], 'G6_1', 'Corrupted Expanse'))
+    assert run.event(Event('dialogue', tavakai['aliases'][0], 'G6_4', "Tavakai's Dream"))
     run.event(zone("Oriana's Dream"))
     assert run.event(zone('Nexus of Nightmare'))
-    run.split('act6_the_beast_killed')
-    clock.advance(2)
+    trigger = run.items['act6_the_beast_killed']['trigger']
+    assert not run.event(Event('dialogue', trigger['text'], zone='Domain of the Beast'))
     assert run.running
-    assert run.event(zone('The Ziggurat Refuge'))
+    assert not run.event(zone('The Ziggurat Refuge'))
+    clock.advance(2)
+    assert run.event(Event('dialogue', trigger['text'], trigger['area'], trigger['zone']))
     assert run.run['status'] == 'COMPLETED'
     assert not run.running
     assert run.run['acts']['6']['end'] == run.elapsed()
@@ -202,7 +215,8 @@ def test_undo_campaign_finish_restores_paused_run_and_trial(run, zone):
     for boundary in run.campaign['boundaries'][1:-1]:
         assert run.event(zone(boundary['name']))
     assert run.trial('chaos', 'ACTIVE')
-    assert run.event(zone('The Ziggurat Refuge'))
+    trigger = run.campaign['boundaries'][-1]['trigger']
+    assert run.event(Event('dialogue', trigger['text'], trigger['area'], trigger['zone']))
     assert run.run['status'] == 'COMPLETED'
     assert run.undo()
     assert run.active and not run.running

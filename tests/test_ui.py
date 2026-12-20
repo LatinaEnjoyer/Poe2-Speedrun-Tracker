@@ -43,6 +43,7 @@ def test_dashboard_compact_and_maximized(tmp_path):
     assert window.live.inspect is None
     window.page(window.stack.indexOf(window.settings_page))
     assert 'Local Data' not in [w.text() for w in window.settings_page.findChildren(type(window.live.metadata))]
+    window.engine.pause()
     window.close()
     restored = Window(Repository(tmp_path))
     assert restored.engine.run['act'] == 2
@@ -78,6 +79,7 @@ def test_simple_tab_and_history_use_act_only_run(tmp_path):
     assert 'Simple' in window.history_page.runs.currentItem().text(0)
     assert window.history_page.detail.topLevelItem(0).childCount() == 0
     window.open_active()
+    window.engine.pause()
     window.close()
     restored = Window(Repository(tmp_path))
     assert restored.stack.currentWidget() is restored.simple_live
@@ -165,6 +167,7 @@ def test_zone_run_history_and_resume(tmp_path):
     assert [window.live.progress.topLevelItem(i).text(0) for i in range(4)] == [
         'The Grim Tangle entered', 'The Red Vale entered', 'Unlisted Town entered', 'Clearfell Encampment entered',
     ]
+    window.engine.pause()
     window.close()
 
     restored = Window(repository)
@@ -174,8 +177,11 @@ def test_zone_run_history_and_resume(tmp_path):
     assert restored.live.toggle.text() == 'Resume'
     assert len(restored.live.timer_labels) == 2
     restored.live.toggle.click()
-    for boundary in restored.campaign['boundaries'][1:]:
+    for boundary in restored.campaign['boundaries'][1:-1]:
         restored.handle_log(restored.generation, [Event('zone', boundary['name'])], 'Client.txt connected')
+    restored.handle_log(restored.generation, [
+        Event('dialogue', 'The Hooded One: And so at last... it is done!', 'G6_6_2', 'Nexus of Nightmare')],
+        'Client.txt connected')
     restored.open_history(restored.engine.run['id'])
     assert 'Zone based' in restored.history_page.summary.text()
     act = restored.history_page.detail.topLevelItem(0)
@@ -254,3 +260,106 @@ def test_running_icon_has_top_right_status_dot(tmp_path):
     assert running.pixelColor(27, 4).name() == '#4ade80'
     assert idle.pixelColor(16, 17) == running.pixelColor(16, 17)
     window.close()
+
+
+def test_overlay_follows_game_focus_and_keeps_run_time(tmp_path, clock, monkeypatch):
+    from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    app = QApplication.instance() or QApplication([])
+    repository = Repository(tmp_path)
+    window = Window(repository)
+    window.engine = Engine(new_run(window.campaign, 'Runner', 'Duelist', '', 'SOFTCORE'), clock)
+    window.engine.resume()
+    bounds = QRect(50, 60, 800, 600)
+    foreground = bounds
+    monkeypatch.setattr(window.game_focus, 'rect', lambda: foreground)
+    window.settings_page.show_overlay.setChecked(True)
+    window.settings_page.save()
+    assert window.overlay.isVisible()
+    assert window.overlay.pos() == bounds.topLeft() + QPoint(24, 24)
+    assert window.overlay.windowFlags() & Qt.WindowType.WindowTransparentForInput
+    clock.advance(5)
+    foreground = None
+    window.update_overlay()
+    assert not window.overlay.isVisible()
+    clock.advance(3)
+    foreground = bounds
+    window.update_overlay()
+    assert window.overlay.display.text() == '00:00:08'
+
+    window.settings_page.lock_overlay.setChecked(False)
+    window.settings_page.save()
+    assert not window.overlay.windowFlags() & Qt.WindowType.WindowTransparentForInput
+    start = QPointF(window.overlay.pos() + QPoint(4, 4))
+    end = start + QPointF(20, 50)
+    button = Qt.MouseButton.LeftButton
+    for event_type, position, changed, held in (
+        (QEvent.Type.MouseButtonPress, start, button, button),
+        (QEvent.Type.MouseMove, end, Qt.MouseButton.NoButton, button),
+        (QEvent.Type.MouseButtonRelease, end, button, Qt.MouseButton.NoButton),
+    ):
+        event = QMouseEvent(event_type, QPointF(4, 4), position, changed, held, Qt.KeyboardModifier.NoModifier)
+        app.sendEvent(window.overlay, event)
+    assert window.overlay.pos() == bounds.topLeft() + QPoint(44, 74)
+    assert repository.read('settings', {})['overlay_offset'] == [44, 74]
+    for boundary in window.campaign['boundaries'][1:-1]:
+        window.handle_log(window.generation, [Event('zone', boundary['name'])], 'Client.txt connected')
+    assert window.overlay.isVisible()
+    window.handle_log(window.generation, [
+        Event('dialogue', 'The Hooded One: And so at last... it is done!', 'G6_6_2', 'Nexus of Nightmare')],
+        'Client.txt connected')
+    assert window.engine.run['status'] == 'COMPLETED'
+    assert not window.overlay.isVisible()
+    window.close()
+
+
+def test_stopped_timer_warning_does_not_change_run(tmp_path, clock, monkeypatch):
+    from PySide6.QtCore import QRect
+
+    app = QApplication.instance() or QApplication([])
+    window = Window(Repository(tmp_path))
+    window.engine = Engine(new_run(window.campaign, 'Runner', 'Duelist', '', 'SOFTCORE'), clock)
+    window.settings_page.show_overlay.setChecked(True)
+    monkeypatch.setattr(window.game_focus, 'rect', lambda: QRect(0, 0, 800, 600))
+    window.settings_page.save()
+    initial = window.engine.snapshot()
+    window.handle_log(window.generation, [Event('combat', 'AggroGeneric')], 'Client.txt connected')
+    assert 'Timer not started' in window.live.timer_warning.text()
+    assert 'Combat activity' in window.live.timer_warning.text()
+    assert 'Timer not started' in window.overlay.warning.text()
+    miller = Event('dialogue', 'Mortimer: Well done! Please come inside.', 'G1_1', 'The Riverbank')
+    window.handle_log(window.generation, [miller], 'Client.txt connected')
+    assert 'Bloated Miller killed' in window.live.timer_warning.text()
+    assert window.engine.snapshot() == initial
+    window.toggle()
+    assert window.live.timer_warning.isHidden()
+    clock.advance(10)
+    window.toggle()
+    window.handle_log(window.generation, [miller], 'Client.txt connected')
+    assert 'Timer paused' in window.live.timer_warning.text()
+    assert window.engine.elapsed() == 10_000_000_000
+    assert not window.engine.run['splits']
+    window.close()
+
+
+def test_close_confirmation_only_for_running_timer(tmp_path, monkeypatch):
+    app = QApplication.instance() or QApplication([])
+    repository = Repository(tmp_path)
+    window = Window(repository)
+    window.engine = Engine(new_run(window.campaign, 'Runner', 'Duelist', '', 'SOFTCORE'))
+    calls = []
+
+    def decline(title, description):
+        calls.append(title)
+        return False
+
+    monkeypatch.setattr(window, 'confirm', decline)
+    window.engine.resume()
+    assert not window.close()
+    assert window.engine.running
+    assert calls == ['Timer is running']
+    window.engine.pause()
+    assert window.close()
+    assert calls == ['Timer is running']
+    assert repository.read('runs', {})['active']['id'] == window.engine.run['id']

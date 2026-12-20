@@ -39,8 +39,6 @@ def upgrade_active_triggers(run, campaign):
     if run['status'] != 'IN_PROGRESS':
         return
     if 'zone_entries' in run and not run.get('zone_based'):
-        run['definition'] = definition = deepcopy(campaign)
-        run['zone_based'] = True
         last_act = run['acts'].get('6', {})
         if 'end' in last_act:
             boundary = next(item['id'] for item in definition['milestones']
@@ -48,8 +46,27 @@ def upgrade_active_triggers(run, campaign):
             last_act.pop('end')
             run['splits'].pop(boundary)
             run['order'].remove(boundary)
+        run['definition'] = definition = deepcopy(campaign)
+        run['zone_based'] = True
+    old_finish = 'act6_the_ziggurat_refuge_entered'
+    if campaign['version'] >= 13 and any(item['id'] == old_finish for item in definition['milestones']):
+        finish = campaign['milestones'][-1]
+        obsolete = {old_finish, finish['id']}
+        definition['boundaries'][-1] = deepcopy(campaign['boundaries'][-1])
+        definition['milestones'] = [item for item in definition['milestones'] if item['id'] not in obsolete]
+        definition['milestones'].append(deepcopy(finish))
+        for key in obsolete:
+            run['splits'].pop(key, None)
+        run['order'] = [key for key in run['order'] if key not in obsolete]
+        run['blocked'] = [key for key in run['blocked'] if key not in obsolete]
     if 'zone_entries' in run:
         definition['zone_exclusions'] = list(campaign.get('zone_exclusions', ()))
+    if definition['version'] < 14 <= campaign['version']:
+        dream_ids = {'act6_asala_defeated', 'act6_doryani_defeated', 'act6_tavakai_defeated'}
+        dreams = {item['id']: item['trigger'] for item in campaign['milestones'] if item['id'] in dream_ids}
+        for item in definition['milestones']:
+            if item['id'] in dreams:
+                item['trigger'] = deepcopy(dreams[item['id']])
     latest_sekhemas = next((t for t in campaign['trials'] if t['id'] == 'sekhemas'), None)
     if latest_sekhemas and (start := latest_sekhemas.get('triggers', {}).get('ACTIVE')):
         for trial in definition['trials']:
@@ -300,14 +317,17 @@ class Engine:
             return True
         return False
 
+    def is_new_zone(self, name):
+        return (name not in self.campaign.get('zone_exclusions', ())
+                and all(entry['name'] != name for entry in self.run['zone_entries']))
+
     def record_zone(self, name, at, boundary=None):
-        entries = self.run['zone_entries']
-        if name in self.campaign.get('zone_exclusions', ()) or any(entry['name'] == name for entry in entries):
+        if not self.is_new_zone(name):
             return False
         entry = dict(name=name, campaign=at, act=self.run['act'])
         if boundary:
             entry['boundary'] = boundary
-        entries.append(entry)
+        self.run['zone_entries'].append(entry)
         return True
 
     def start_segment(self, key):
@@ -381,6 +401,8 @@ class Engine:
         return False
 
     def event(self, event):
+        if event.kind == 'combat':
+            return False
         if event.kind == 'level_up':
             if self.active and self.run['started'] and not self.run['character']:
                 self.run.update(character=event.text, character_class=event.character_class)
@@ -430,3 +452,34 @@ class Engine:
                 if self.trial(trial['id'], action, 'automatic', instance_seed=seed):
                     changed = True
         return changed
+
+    def paused_milestone(self, event):
+        """Find a visible split matched by the log without recording progress."""
+        if event.kind in ('combat', 'death', 'level_up'):
+            return None
+        if event.kind == 'reward' and (not event.character or
+                                       event.character.casefold() != self.run['character'].casefold()):
+            return None
+        if 'zone_entries' in self.run:
+            if event.kind == 'zone' and self.is_new_zone(event.text):
+                return f'{event.text} entered'
+            return None
+        act = self.run['act']
+        for item in self.items.values():
+            key = item['id']
+            if item['act'] > act or key in self.run['splits'] or key in self.run['blocked']:
+                continue
+            trigger = item['trigger']
+            if item['kind'] == 'boundary':
+                if item['act'] != act:
+                    continue
+                trigger = self.campaign['boundaries'][act]['trigger']
+            if matches(trigger, event):
+                return item['name']
+        for trial in self.campaign['trials']:
+            key = trial.get('milestone')
+            success = trial.get('triggers', {}).get('SUCCESS')
+            if (key and key not in self.run['splits'] and key not in self.run['blocked']
+                    and trial['act'] <= act and success and matches(success, event)):
+                return self.items[key]['name']
+        return None

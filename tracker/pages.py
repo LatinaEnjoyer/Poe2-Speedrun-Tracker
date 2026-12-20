@@ -46,6 +46,10 @@ class Live(QWidget):
         layout.addLayout(header)
         self.metadata = label('Create a run to start tracking.', muted=True)
         layout.addWidget(self.metadata)
+        self.timer_warning = label('', 'timerWarning')
+        self.timer_warning.setWordWrap(True)
+        layout.addWidget(self.timer_warning)
+        self.timer_warning.hide()
         timers = QHBoxLayout()
         self.timer_labels = []
         for title in ('Campaign Time', 'Current Act'):
@@ -129,6 +133,10 @@ class Live(QWidget):
 
     def refresh(self, force_scroll=False):
         engine = self.page_engine()
+        warning = self.window.timer_warning_title() if engine else ''
+        self.timer_warning.setVisible(bool(warning))
+        if warning:
+            self.timer_warning.setText(f'{warning}  ·  {self.window.timer_warning[1]}')
         zone_based = bool(engine and 'zone_entries' in engine.run)
         self.refresh_death_banner(engine)
         active = bool(engine and engine.active)
@@ -621,6 +629,13 @@ class Settings(QWidget):
         self.geometry = QCheckBox('Remember size and placement')
         self.geometry.setChecked(window.settings['remember'])
         form.addRow(self.geometry)
+        form.addRow(label('Timer Overlay', 'section'))
+        self.show_overlay = QCheckBox('Show timer while Path of Exile 2 is in focus')
+        self.show_overlay.setChecked(window.settings['show_overlay'])
+        form.addRow(self.show_overlay)
+        self.lock_overlay = QCheckBox('Lock overlay position (click-through)')
+        self.lock_overlay.setChecked(window.settings['lock_overlay'])
+        form.addRow(self.lock_overlay)
         form.addRow(button('Save Settings', self.save))
 
     def browse(self):
@@ -649,4 +664,6 @@ class Settings(QWidget):
                                         reference=self.reference.currentText(),
                                         comparison=self.comparison.currentText(), mode=self.mode.currentText(),
                                         milestone_type=self.milestone_type.currentText(),
+                                        show_overlay=self.show_overlay.isChecked(),
+                                        lock_overlay=self.lock_overlay.isChecked(),
                                         autoscroll=self.autoscroll.isChecked(), remember=self.geometry.isChecked()))

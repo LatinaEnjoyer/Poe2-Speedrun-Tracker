@@ -1,3 +1,4 @@
+from tracker.log import Event
 from copy import deepcopy
 
 import pytest
@@ -107,9 +108,12 @@ def test_simple_and_detailed_share_act_and_campaign_records(campaign, clock, zon
             assert not run.trial('sekhemas', 'ACTIVE')
         else:
             assert run.event(zone('The Grelwood', 'G1_4'))
-        for boundary in campaign['boundaries'][1:]:
+        for boundary in campaign['boundaries'][1:-1]:
             clock.advance(seconds)
             assert run.event(zone(boundary['name']))
+        clock.advance(seconds)
+        trigger = campaign['boundaries'][-1]['trigger']
+        assert run.event(Event('dialogue', trigger['text'], trigger['area'], trigger['zone']))
         return run.snapshot()
 
     detailed = complete(False, 10)

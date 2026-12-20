@@ -10,6 +10,8 @@ QFrame#sidebar, QFrame#card, QTreeWidget, QTableWidget, QLineEdit, QComboBox,
 QMenu, QScrollArea {{ background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 6px; }}
 QFrame#card QLabel, QFrame#sidebar QLabel {{ background: transparent; }}
 QLabel[muted="true"] {{ color: {MUTED}; }}
+QLabel#timerWarning {{ color: #F7C56D; background: #332616; border: 1px solid #D6A348;
+    border-radius: 6px; padding: 6px 9px; font-weight: 650; }}
 QLabel#heading {{ font-size: 24px; font-weight: 650; }}
 QLabel#section {{ font-size: 16px; font-weight: 650; }}
 QFrame#deathBanner {{ background: #332616; border: 1px solid #D6A348; border-radius: 6px; }}

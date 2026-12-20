@@ -1,6 +1,6 @@
 # Client.txt trigger registry
 
-This registry describes campaign definition version 12. Counts refer to lines observed in the supplied English-language log with the indicated context. Dialogue counts omit older entries whose preceding loading context could not be established. The tests use sanitized fixtures.
+This registry describes campaign definition version 14. Counts refer to lines observed in the supplied English-language log with the indicated context. Dialogue counts omit older entries whose preceding loading context could not be established. The tests use sanitized fixtures.
 
 ## Event matching
 
@@ -20,9 +20,9 @@ This registry describes campaign definition version 12. Counts refer to lines ob
 | Act 3 → Act 4 | Kingsmarch | `G4_town` | 121 |
 | Act 4 → Act 5 | Oriath Harbour | `G5_1` | 5 |
 | Act 5 → Act 6 | All That Remains | `G6_town` | 10 |
-| Act 6 → Campaign complete | The Ziggurat Refuge | `G_Endgame_Town` | 9 |
+| Act 6 → Campaign complete | The Hooded One’s post-fight dialogue in Nexus of Nightmare | `G6_6_2` | 2 |
 
-A read-only replay of one route entered the Act 5 content without recording an Oriath Harbour loading screen. Applying the configured Act 4 boundary manually let that replay progress to The Ziggurat Refuge and finish. The tracker keeps the requested boundaries for alternative routes and missing log entries.
+A read-only replay of one route entered the Act 5 content without recording an Oriath Harbour loading screen. Applying the configured Act 4 boundary manually let that replay progress to the campaign finale. The tracker keeps the requested boundaries for alternative routes and missing log entries.
 
 ## Milestones
 
@@ -135,26 +135,25 @@ Every simple milestone has a manual fallback. The combined milestones use manual
 |---|---|---|
 | Corrupted Expanse entered | `act6_corrupted_expanse_entered` | Verified zone · Corrupted Expanse (`G6_1`; 13) |
 | Asala's Dream entered | `act6_asalas_dream_entered` | Verified zone · Asala's Dream (`G6_2`; 3) |
-| Asala defeated | `act6_asala_defeated` | Verified dialogue · Asala's Dream (`G6_2`; 2) · `The Hooded One: I shall free her. Stand back.` |
+| Asala defeated | `act6_asala_defeated` | First matching dialogue in Asala's Dream (`G6_2`) · `The Hooded One: I shall free her. Stand back.` or `Asala, the Divine Sekhema: No! The waters are mine!` |
 | Doryani's Dream entered | `act6_doryanis_dream_entered` | Verified zone · Doryani's Dream (`G6_3`; 3) |
-| Doryani defeated | `act6_doryani_defeated` | Verified dialogue · Doryani's Dream (`G6_3`; 3) · `Doryani, the Prodigium: Time... is fleeting... a slow decay of the flesh... and mind... but now... we are free!` |
+| Doryani defeated | `act6_doryani_defeated` | First matching dialogue in Doryani's Dream (`G6_3`) · `Doryani, the Prodigium: What have you done!? I must... finish... what I started...!` or `The Hooded One: I will untether him. Stand back.` |
 | Tavakai's Dream entered | `act6_tavakais_dream_entered` | Verified zone · Tavakai's Dream (`G6_4`; 3) |
-| Tavakai defeated | `act6_tavakai_defeated` | Verified dialogue · Tavakai's Dream (`G6_4`; 2) · `Tavakai, The Ngakuramakoi: This... this cannot be! NOOOOO!` |
+| Tavakai defeated | `act6_tavakai_defeated` | First matching dialogue in Tavakai's Dream (`G6_4`) · `Tavakai, The Ngakuramakoi: This... this cannot be! NOOOOO!` or `The Hooded One: He still lives.` or `The Hooded One: I will free him. Stand back.` |
 | Oriana's Dream entered | `act6_orianas_dream_entered` | Verified zone · Oriana's Dream (`G6_5`; 5) |
 | Oriana killed | `act6_oriana_killed` | Verified dialogue · Oriana's Dream (`G6_5`; 1) · `Oriana, the Fractured: You... vile monster... I could have saved him...` |
 | Domain of the Beast entered | `act6_domain_of_the_beast_entered` | Verified zone · Domain of the Beast (`G6_6_1`; 1) |
 | Nexus of Nightmare entered | `act6_nexus_of_nightmare_entered` | Verified zone · Nexus of Nightmare (`G6_6_2`; 11) |
-| The Beast killed | `act6_the_beast_killed` | Verified dialogue · Nexus of Nightmare (`G6_6_2`; 1) · `Doryani: He... is gone. But through his sacrifice, we have a chance.` |
-| The Ziggurat Refuge entered | `act6_the_ziggurat_refuge_entered` | Verified zone · The Ziggurat Refuge (`G_Endgame_Town`; 9) |
+| The Beast killed | `act6_the_beast_killed` | Verified dialogue · Nexus of Nightmare (`G6_6_2`; 2) · `The Hooded One: And so at last... it is done!` |
 
 ## Segment and trial triggers
 
 | Activity | Start | Finish | Manual fallback |
 |---|---|---|---|
 | Relic route to Deshar | First entry to Mastodon Badlands, Keth, or Valley of the Titans | Deshar entered | Yes |
-| Asala's Dream (`asalas_dream`) | Verified zone · Asala's Dream (`G6_2`; 3) | `act6_asala_defeated` | Yes |
-| Doryani's Dream (`doryanis_dream`) | Verified zone · Doryani's Dream (`G6_3`; 3) | `act6_doryani_defeated` | Yes |
-| Tavakai's Dream (`tavakais_dream`) | Verified zone · Tavakai's Dream (`G6_4`; 3) | `act6_tavakai_defeated` | Yes |
+| Asala defeated | `act6_asala_defeated` | First matching dialogue in Asala's Dream (`G6_2`) · `The Hooded One: I shall free her. Stand back.` or `Asala, the Divine Sekhema: No! The waters are mine!` |
+| Doryani defeated | `act6_doryani_defeated` | First matching dialogue in Doryani's Dream (`G6_3`) · `Doryani, the Prodigium: What have you done!? I must... finish... what I started...!` or `The Hooded One: I will untether him. Stand back.` |
+| Tavakai defeated | `act6_tavakai_defeated` | First matching dialogue in Tavakai's Dream (`G6_4`) · `Tavakai, The Ngakuramakoi: This... this cannot be! NOOOOO!` or `The Hooded One: He still lives.` or `The Hooded One: I will free him. Stand back.` |
 | Trial of the Sekhemas (`sekhemas`) | First-floor instance load, Sanctum_1_Foyer_1 (14 matched loads, 14 distinct seeds) | First Ascendancy claimed in trial (FRAscend1; one deduplicated event) | Yes |
 | Trial of Chaos (`chaos`) | Verified dialogue · The Trial of Chaos (`G3_10`; 4) · `The Trialmaster: Challenger... Prove yourself worthy of Chaos.` | Verified dialogue · The Trial of Chaos (`G3_10`; 3) · `The Trialmaster: A trial well completed; approach the altar and claim your reward.` | Yes |
 
